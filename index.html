@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>TEPS 350 VOCA</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Noto+Sans+KR:wght@400;600;700;800&family=Outfit:wght@500;700&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: #f0f2f8; color: #1a1d2e; font-family: 'Noto Sans KR', sans-serif; min-height: 100vh; }
+
+.screen { display: none; max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+.screen.active { display: block; }
+
+.back-btn {
+  background: none; border: none; color: #6b7280; font-size: 15px;
+  cursor: pointer; padding: 4px 0; margin-bottom: 18px;
+  font-family: inherit; display: inline-flex; align-items: center; gap: 4px;
+}
+
+/* ── 홈 ── */
+.home-title { font-size: 22px; font-weight: 800; text-align: center; padding-top: 10px; margin-bottom: 4px; font-family: 'Outfit', 'Noto Sans KR', sans-serif; letter-spacing: 0.5px; }
+.home-title span { color: #3b6ef5; }
+.home-sub { text-align: center; color: #8b8fa8; font-size: 13px; margin-bottom: 18px; }
+.fav-entry {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  background: #fff; border: 2px solid #f5c542; border-radius: 16px;
+  padding: 16px; margin-bottom: 8px; cursor: pointer;
+  font-size: 15px; font-weight: 700; color: #b8860b;
+  font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+  letter-spacing: 0.3px;
+}
+.fav-entry:active { background: #fdf6dc; }
+.grid { display: flex; flex-direction: column; gap: 10px; }
+.group-btn {
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fff; border: 2px solid #e2e5f0; border-radius: 16px;
+  padding: 16px 18px; cursor: pointer;
+  font-size: 15px; font-weight: 700; color: #1a1d2e;
+  font-family: 'Outfit', 'Noto Sans KR', sans-serif;
+  letter-spacing: 0.3px; width: 100%;
+}
+.group-btn:active { background: #f0f4ff; border-color: #3b6ef5; }
+.group-btn:active { transform: scale(.98); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.group-btn:active { background: #f0f4ff; border-color: #3b6ef5; }
+.group-btn:active { background: #f0f4ff; border-color: #3b6ef5; }
+
+
+.group-btn:active { background: #f0f4ff; border-color: #3b6ef5; }
+
+
+/* ── Day 선택 ── */
+.day-screen-title { font-size: 18px; font-weight: 800; margin-bottom: 16px; }
+.day-list { display: flex; flex-direction: column; gap: 12px; }
+.day-card {
+  background: #fff; border: 1.5px solid #e2e5f0; border-radius: 14px;
+  padding: 18px 20px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.day-card:active { background: #f0f4ff; border-color: #3b6ef5; }
+.day-card-num { font-size: 12px; color: #3b6ef5; font-weight: 700; margin-bottom: 3px; }
+.day-card-topic { font-size: 16px; font-weight: 700; }
+.day-card-cnt { font-size: 12px; color: #6b7280; margin-top: 3px; }
+.day-card-arrow { color: #c0c4d6; font-size: 20px; }
+
+/* ── 학습 화면 ── */
+#studyScreen { padding-bottom: 20px; }
+.study-top {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;
+}
+.study-label { font-size: 13px; color: #6b7280; font-weight: 600; }
+.study-counter { font-size: 13px; color: #6b7280; }
+.prog-bar { height: 4px; background: #dde0ed; border-radius: 99px; margin-bottom: 14px; }
+.prog-fill { height: 100%; background: linear-gradient(90deg,#3b6ef5,#6e45e2); border-radius: 99px; transition: width .3s; }
+
+.word-card {
+  background: #fff; border-radius: 22px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.08);
+  margin-bottom: 14px;
+  position: relative;
+  height: calc(100vh - 230px);
+  min-height: 420px;
+  max-height: 680px;
+  overflow: hidden;
+}
+
+.w-dot {
+  width: 18px; height: 18px; border-radius: 50%;
+  margin-bottom: 18px; flex-shrink: 0;
+}
+.w-dot.pos  { background: #22c55e; box-shadow: 0 0 10px rgba(34,197,94,.4); }
+.w-dot.neg  { background: #ef4444; box-shadow: 0 0 10px rgba(239,68,68,.4); }
+.w-dot.neu  { background: #d1d5db; }
+.w-word { font-size: 36px; font-weight: 900; letter-spacing: .5px; margin-bottom: 10px; font-family: 'Lato', sans-serif; }
+.w-pos-tag {
+  font-size: 13px; color: #6b7280; font-weight: 600;
+  background: #f4f6fb; padding: 3px 12px; border-radius: 99px;
+}
+
+.card-top {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 190px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 24px; text-align: center;
+}
+.card-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 190px;
+  padding: 0 20px 20px;
+  display: flex; flex-direction: column;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.card-icons {
+  position: absolute;
+  bottom: 20px; right: 20px;
+  display: flex; gap: 10px;
+}
+.reveal-btn {
+  width: 100%; padding: 14px; border-radius: 13px;
+  background: #f4f6fb; border: none;
+  font-size: 15px; font-weight: 700; color: transparent;
+  cursor: pointer; font-family: inherit;
+}
+.reveal-btn:active { background: #e8edf8; }
+.reveal-btn.hidden { display: none; }
+
+.meaning-area {
+  display: none; flex-direction: column; flex: 1;
+}
+.meaning-area.visible { display: flex; }
+.meaning-text {
+  font-size: 17px; font-weight: 600; line-height: 1.7;
+  color: #1a1d2e; background: #f4f6fb; border-radius: 13px;
+  padding: 14px 18px; text-align: center;
+}
+
+/* 아이콘 버튼 오른쪽 하단 */
+.card-icons {
+  display: flex; gap: 10px; justify-content: flex-end;
+  position: absolute; bottom: 20px; right: 20px;
+}
+.icon-btn {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: #f4f6fb; border: 1.5px solid #e2e5f0;
+  font-size: 20px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s;
+}
+.icon-btn:active { background: #e8edf8; }
+.icon-btn.fav-on { border-color: #f5c542; background: #fdf9ec; }
+
+/* ── 하단 네비 버튼 ── */
+.nav-row {
+  display: flex; align-items: center; gap: 12px;
+}
+.prev-btn {
+  width: 60px; height: 54px; border-radius: 16px;
+  background: #fff; border: 1.5px solid #e2e5f0;
+  font-size: 20px; cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: background .15s;
+}
+.prev-btn:active { background: #f0f4ff; }
+.prev-btn:disabled { opacity: .35; cursor: not-allowed; }
+.next-btn {
+  flex: 1; height: 54px; border-radius: 16px;
+  background: linear-gradient(135deg,#3b6ef5,#6e45e2);
+  border: none; color: #fff; font-size: 17px; font-weight: 700;
+  cursor: pointer; font-family: inherit; transition: opacity .15s;
+}
+.next-btn:active { opacity: .85; }
+
+/* ── 즐겨찾기 ── */
+.fav-header { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.fav-title { font-size: 18px; font-weight: 800; }
+.fav-cnt-badge {
+  font-size: 12px; color: #b8860b; font-weight: 700;
+  background: #fdf6dc; border: 1px solid #f5c542; padding: 2px 9px; border-radius: 99px;
+}
+.fav-study-btn {
+  width: 100%; padding: 15px; border-radius: 14px;
+  background: linear-gradient(135deg,#3b6ef5,#6e45e2);
+  border: none; color: #fff; font-size: 15px; font-weight: 700;
+  cursor: pointer; font-family: inherit; margin-bottom: 14px;
+}
+.fav-study-btn:active { opacity: .85; }
+.fav-empty { text-align: center; color: #8b8fa8; padding: 60px 20px; font-size: 14px; line-height: 1.8; }
+.fav-list { display: flex; flex-direction: column; gap: 8px; }
+.fav-item {
+  background: #fff; border-radius: 12px; padding: 13px 16px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.fi-word { font-size: 15px; font-weight: 700; }
+.fi-pos { font-size: 11px; color: #3b6ef5; margin-left: 6px; }
+.fi-meaning { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.fav-remove { background: none; border: none; color: #f5c542; font-size: 20px; cursor: pointer; padding: 4px; }
+
+/* ── 퀴즈 옵션 ── */
+.quiz-opt {
+  width: 100%; padding: 13px 18px; border-radius: 12px;
+  background: #fff; border: 1.5px solid #e2e5f0;
+  font-size: 15px; font-weight: 600; color: #1a1d2e;
+  cursor: pointer; font-family: inherit; text-align: left;
+  transition: border-color .15s, background .15s;
+  line-height: 1.4;
+}
+.quiz-opt:active { background: #f0f4ff; }
+.quiz-opt.correct { border-color: #22c55e; background: #f0fdf4; color: #15803d; }
+.quiz-opt.wrong   { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+.quiz-opt.disabled { cursor: default; pointer-events: none; }
+.quiz-opt.correct.disabled { opacity: 1; }
+.quiz-opt.disabled:not(.correct):not(.wrong) { opacity: .45; }
+.g-arrow { color: #b0b7cc; font-size: 18px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+
+<!-- 홈 -->
+<div id="homeScreen" class="screen active">
+  <div class="fav-entry" onclick="showFav()">⭐ 즐겨찾기 <span id="favBadge"></span></div>
+  <div id="groupGrid"></div>
+</div>
+
+<!-- 학습 -->
+<div id="studyScreen" class="screen">
+  <div class="study-top">
+    <button class="back-btn" style="margin-bottom:0" onclick="goBack()">←</button>
+    <div class="study-label" id="studyLabel"></div>
+    <div class="study-counter" id="studyCounter"></div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+
+  <div class="word-card">
+    <div class="card-top">
+      <div class="w-dot neu" id="wDot"></div>
+      <div class="w-word" id="wWord"></div>
+      <div class="w-pos-tag" id="wPos"></div>
+    </div>
+    <div class="card-bottom">
+      <button class="reveal-btn" id="revealBtn" onclick="revealMeaning()">뜻 보기</button>
+      <div class="meaning-area" id="meaningArea">
+        <div class="meaning-text" id="wMeaning"></div>
+      </div>
+      <div class="card-icons">
+        <button class="icon-btn" onclick="speakWord()">🔊</button>
+        <button class="icon-btn" id="favBtn" onclick="toggleFav()">☆</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="prev-btn" id="prevBtn" onclick="prevWord()">◀</button>
+    <button class="next-btn" id="nextBtn" onclick="nextWord()">▶</button>
+  </div>
+</div>
+
+<!-- 즐겨찾기 -->
+<div id="favScreen" class="screen">
+  <button class="back-btn" onclick="goHome()">← 홈</button>
+  <div class="fav-header">
+    <div class="fav-title">⭐ 즐겨찾기</div>
+    <div class="fav-cnt-badge" id="favCntBadge">0개</div>
+  </div>
+  <div id="favContent"></div>
+</div>
+
+<!-- 즐겨찾기 테스트 -->
+<div id="quizScreen" class="screen">
+  <div class="study-top">
+    <button class="back-btn" style="margin-bottom:0" onclick="showFav()">←</button>
+    <div class="study-label">⭐ 즐겨찾기 테스트</div>
+    <div class="study-counter" id="quizCounter"></div>
+  </div>
+  <div class="prog-bar"><div class="prog-fill" id="quizProgFill"></div></div>
+
+  <div style="background:#fff; border-radius:18px; box-shadow:0 2px 12px rgba(0,0,0,.07); padding:28px 24px 24px; text-align:center; margin-bottom:14px;">
+    <div class="w-dot neu" id="quizDot" style="margin:0 auto 12px;"></div>
+    <div class="w-word" id="quizWord"></div>
+    <div class="w-pos-tag" id="quizPos" style="margin-top:8px;"></div>
+  </div>
+
+  <div id="quizOptions" style="display:flex; flex-direction:column; gap:8px; margin-top:10px;"></div>
+
+  <div id="quizSkipRow" style="margin-top:10px;">
+    <button onclick="skipQuiz()" style="width:100%; padding:12px; border-radius:12px; background:none; border:1.5px solid #e2e5f0; font-size:14px; font-weight:700; color:#9ca3af; cursor:pointer; font-family:inherit;">모름</button>
+  </div>
+
+</div>
+
+<!-- 테스트 결과 -->
+<div id="quizEndScreen" class="screen">
+  <div style="text-align:center; padding-top:40px;">
+    <div style="font-size:48px; margin-bottom:16px;" id="quizEndEmoji"></div>
+    <div style="font-size:22px; font-weight:800; margin-bottom:8px;">테스트 완료!</div>
+    <div style="font-size:16px; color:#6b7280; margin-bottom:32px;" id="quizEndScore"></div>
+    <div style="background:#fff; border-radius:16px; padding:20px; margin-bottom:20px;" id="quizEndDetail"></div>
+    <button class="next-btn" style="width:100%; height:52px; margin-bottom:12px;" onclick="startQuiz()">다시 테스트</button>
+    <button class="prev-btn" style="width:100%; height:52px;" onclick="showFav()">즐겨찾기로</button>
+  </div>
+</div>
+
+<script>
+const DAYS = [{"title": "Day 01 - 교통", "words": [{"word": "avenue", "pos": "n.", "meaning": "대로, 길 | (목적에 이르는) 수단, 방법"}, {"word": "backseat", "pos": "n.", "meaning": "뒷좌석"}, {"word": "blame", "pos": "v.", "meaning": "비난하다, ~의 탓으로 하다 n. 책임, 책망"}, {"word": "block", "pos": "n.", "meaning": "블록, 구획 v. 막다, 방해하다"}, {"word": "crosswalk", "pos": "n.", "meaning": "횡단 보도"}, {"word": "descent", "pos": "n.", "meaning": "하강 | 혈통, 가계"}, {"word": "direct", "pos": "v.", "meaning": "~에게 길을 가리키다, 안내하다 | 감독하다 adj. 직접의"}, {"word": "drive", "pos": "v.", "meaning": "(기계에) 동력을 공급하다 | ~한 행동을 하게 만들다"}, {"word": "drop by", "pos": "phr.", "meaning": "잠깐 들르다"}, {"word": "fasten a seat belt", "pos": "phr.", "meaning": "안전 벨트를 매다"}, {"word": "flat tire", "pos": "phr.", "meaning": "펑크 난 타이어"}, {"word": "garage", "pos": "n.", "meaning": "차고 | 차량 정비소"}, {"word": "gas station", "pos": "phr.", "meaning": "주유소"}, {"word": "in turn", "pos": "phr.", "meaning": "차례로, 번갈아 | 결국, 마침내"}, {"word": "instant", "pos": "adj.", "meaning": "즉각의, 즉시의"}, {"word": "instantly", "pos": "adv.", "meaning": "즉시"}, {"word": "make a right", "pos": "phr.", "meaning": "우회전하다"}, {"word": "mileage", "pos": "n.", "meaning": "연비"}, {"word": "mount", "pos": "v.", "meaning": "설치하다 | 늘다"}, {"word": "overcrowded", "pos": "adj.", "meaning": "매우 혼잡한, 초만원의"}, {"word": "path", "pos": "n.", "meaning": "길, 보도, 통로"}, {"word": "related", "pos": "adj.", "meaning": "관련된"}, {"word": "sidewalk", "pos": "n.", "meaning": "보도, 인도"}, {"word": "speed limit", "pos": "phr.", "meaning": "제한 속도"}, {"word": "traffic jam", "pos": "phr.", "meaning": "교통 정체"}, {"word": "trouble", "pos": "n.", "meaning": "(기계·차량 등에 생긴) 문제, 고장"}, {"word": "vehicle", "pos": "n.", "meaning": "차, 탈것 | 수단, 매체"}]}, {"title": "Day 02 - 경제·금융", "words": [{"word": "bankrupt", "pos": "adj.", "meaning": "파산한"}, {"word": "broke", "pos": "adj.", "meaning": "돈이 없는, 파산한"}, {"word": "burden", "pos": "n.", "meaning": "부담"}, {"word": "capital", "pos": "n.", "meaning": "자본, 수도"}, {"word": "capitalism", "pos": "n.", "meaning": "자본주의"}, {"word": "circumstance", "pos": "n.", "meaning": "상황"}, {"word": "commodity", "pos": "n.", "meaning": "상품, 일용품"}, {"word": "cover", "pos": "v.", "meaning": "다루다 | 책임지다 n. 덮개"}, {"word": "coverage", "pos": "n.", "meaning": "(보험의) 보상 범위 | 취재, 보도"}, {"word": "debt", "pos": "n.", "meaning": "빚, 부채"}, {"word": "debtor", "pos": "n.", "meaning": "채무자"}, {"word": "dwindle", "pos": "v.", "meaning": "줄어들다, 점차 감소하다"}, {"word": "earnings", "pos": "n.", "meaning": "수입, 소득"}, {"word": "financial", "pos": "adj.", "meaning": "재정의, 금융의"}, {"word": "income", "pos": "n.", "meaning": "(정기적인) 수입, 소득"}, {"word": "interest rate", "pos": "phr.", "meaning": "이자율, 금리"}, {"word": "investment", "pos": "n.", "meaning": "투자"}, {"word": "levy", "pos": "v.", "meaning": "(세금 등을) 징수하다"}, {"word": "liability", "pos": "n.", "meaning": "(-ies) 부채, 빚 | 의무, 책임"}, {"word": "long-term", "pos": "adj.", "meaning": "장기적인"}, {"word": "marketplace", "pos": "n.", "meaning": "시장 | 경제계"}, {"word": "monopolize", "pos": "v.", "meaning": "독점하다"}, {"word": "monopoly", "pos": "n.", "meaning": "독점, 전매"}, {"word": "poverty", "pos": "n.", "meaning": "가난, 빈곤"}, {"word": "profitable", "pos": "adj.", "meaning": "이익이 되는 | 유익한"}, {"word": "share", "pos": "n.", "meaning": "몫 | 주식 v. 공유하다"}, {"word": "short-term", "pos": "adj.", "meaning": "단기적인"}]}, {"title": "Day 03 - 식생활", "words": [{"word": "appetite", "pos": "n.", "meaning": "식욕"}, {"word": "appetizer", "pos": "n.", "meaning": "전채 요리, 식욕을 돋우는 것"}, {"word": "aroma", "pos": "n.", "meaning": "향기"}, {"word": "artificial", "pos": "adj.", "meaning": "인공적인, 부자연스러운"}, {"word": "be pleased with", "pos": "phr.", "meaning": "~에 만족하다"}, {"word": "beverage", "pos": "n.", "meaning": "음료"}, {"word": "bottled water", "pos": "phr.", "meaning": "생수"}, {"word": "care for", "pos": "phr.", "meaning": "~을 좋아하다 | ~를 돌보다, ~를 걱정하다"}, {"word": "dairy", "pos": "adj.", "meaning": "유제품의, 우유의"}, {"word": "eat out", "pos": "phr.", "meaning": "외식하다"}, {"word": "entire", "pos": "adj.", "meaning": "전체의, 전부의 | 완전한"}, {"word": "flour", "pos": "n.", "meaning": "밀가루"}, {"word": "include", "pos": "v.", "meaning": "포함하다"}, {"word": "lunch break", "pos": "phr.", "meaning": "점심 시간"}, {"word": "minimum", "pos": "adj.", "meaning": "최소의, 최저의 n. 최소, 최저"}, {"word": "mixture", "pos": "n.", "meaning": "혼합물"}, {"word": "Never mind.", "pos": "phr.", "meaning": "괜찮아요, 신경 쓰지 마세요."}, {"word": "pleasant", "pos": "adj.", "meaning": "유쾌한, 기분 좋은"}, {"word": "please", "pos": "v.", "meaning": "기쁘게 하다, 즐겁게 만들다"}, {"word": "pleasurable", "pos": "adj.", "meaning": "유쾌한, 즐거운"}, {"word": "pork", "pos": "n.", "meaning": "돼지고기"}, {"word": "preparation", "pos": "n.", "meaning": "준비, 대비"}, {"word": "prepare for", "pos": "phr.", "meaning": "~을 준비하다"}, {"word": "preserve", "pos": "v.", "meaning": "저장하다 | 보존하다, 유지하다"}, {"word": "regardless of", "pos": "phr.", "meaning": "~에 관계없이, ~에도 불구하고"}, {"word": "spicy", "pos": "adj.", "meaning": "매운 | 양념을 넣은"}, {"word": "vending machine", "pos": "phr.", "meaning": "자동판매기"}]}, {"title": "Day 04 - 문학·언어", "words": [{"word": "author", "pos": "n.", "meaning": "저자, 작가"}, {"word": "autobiography", "pos": "n.", "meaning": "자서전"}, {"word": "based on", "pos": "phr.", "meaning": "~에 근거하여"}, {"word": "complex", "pos": "adj.", "meaning": "복잡한"}, {"word": "define", "pos": "v.", "meaning": "정의를 내리다, 뜻을 명확히 하다"}, {"word": "definition", "pos": "n.", "meaning": "정의"}, {"word": "describe", "pos": "v.", "meaning": "묘사하다, 기술하다"}, {"word": "enunciate", "pos": "v.", "meaning": "(또렷이) 말하다 | (생각을 명확히) 밝히다"}, {"word": "fluency", "pos": "n.", "meaning": "유창함"}, {"word": "fluent", "pos": "adj.", "meaning": "유창하게 말하는"}, {"word": "handwriting", "pos": "n.", "meaning": "필체, 필적"}, {"word": "interpret", "pos": "v.", "meaning": "(외국어를) 통역하다 | 해석하다"}, {"word": "journal", "pos": "n.", "meaning": "일기 | 잡지 | 논문"}, {"word": "literacy", "pos": "n.", "meaning": "읽고 쓰는 능력"}, {"word": "mean", "pos": "v.", "meaning": "의미하다 | 의도하다 adj. 심술궂은"}, {"word": "meaningful", "pos": "adj.", "meaning": "의미 있는 | 중요한"}, {"word": "output", "pos": "n.", "meaning": "작품 수 | 산출, 생산"}, {"word": "overlap", "pos": "v.", "meaning": "겹치다, 중복되다 n. 공통부분"}, {"word": "publish", "pos": "v.", "meaning": "출판하다, 발행하다 | 발표하다"}, {"word": "publisher", "pos": "n.", "meaning": "출판사"}, {"word": "science fiction", "pos": "phr.", "meaning": "공상 과학 소설"}, {"word": "stand for", "pos": "phr.", "meaning": "~을 상징하다"}, {"word": "summarize", "pos": "v.", "meaning": "요약하다"}, {"word": "summary", "pos": "n.", "meaning": "요약, 개요"}, {"word": "verse", "pos": "n.", "meaning": "시구, 운문 | (노래의) 구절"}, {"word": "voice", "pos": "v.", "meaning": "의견을 표현하다 n. 목소리, 의견"}, {"word": "wordy", "pos": "adj.", "meaning": "장황한"}]}, {"title": "Day 05 - 날씨·기후", "words": [{"word": "alarming", "pos": "adj.", "meaning": "놀라운, 놀랄 만한 | 걱정스러운, 두려운"}, {"word": "analysis", "pos": "n.", "meaning": "분석, 해석"}, {"word": "climate", "pos": "n.", "meaning": "기후 | 정세"}, {"word": "cloud", "pos": "v.", "meaning": "하늘이 흐려지다"}, {"word": "cloudless", "pos": "adj.", "meaning": "구름 없는, 맑게 갠"}, {"word": "confuse", "pos": "v.", "meaning": "혼란스럽게 하다"}, {"word": "dramatic", "pos": "adj.", "meaning": "극적인"}, {"word": "exception", "pos": "n.", "meaning": "예외"}, {"word": "expect", "pos": "v.", "meaning": "기대하다"}, {"word": "extremely", "pos": "adv.", "meaning": "매우, 극도로"}, {"word": "finally", "pos": "adv.", "meaning": "마침내"}, {"word": "flood", "pos": "n.", "meaning": "홍수"}, {"word": "flood warning", "pos": "phr.", "meaning": "홍수 경보"}, {"word": "freeze", "pos": "v.", "meaning": "얼다 | 움직이지 않다, 멈추다"}, {"word": "freezing", "pos": "adj.", "meaning": "몹시 추운"}, {"word": "frequent", "pos": "adj.", "meaning": "자주 일어나는, 빈번한 v. (특정 장소에) 자주 다니다"}, {"word": "frequently", "pos": "adv.", "meaning": "자주"}, {"word": "matter", "pos": "v.", "meaning": "중요하다 | 문제 되다 n. 물질 | 문제"}, {"word": "midday", "pos": "n.", "meaning": "정오"}, {"word": "moist", "pos": "adj.", "meaning": "촉촉한"}, {"word": "moisture", "pos": "n.", "meaning": "습기, 수분"}, {"word": "odd", "pos": "adj.", "meaning": "이상한 | 홀수의"}, {"word": "region", "pos": "n.", "meaning": "지역, 지방 | 영역"}, {"word": "regional", "pos": "adj.", "meaning": "지역의, 지방의 | 국지적인"}, {"word": "suitable", "pos": "adj.", "meaning": "적당한, 적절한"}, {"word": "terrible", "pos": "adj.", "meaning": "끔찍한, 형편없는 | 무서운"}, {"word": "violent", "pos": "adj.", "meaning": "격렬한 | 폭력적인, 잔인한"}]}, {"title": "Day 06 - 정치·외교", "words": [{"word": "absolute", "pos": "adj.", "meaning": "절대적인, 독재적인 | 완전한"}, {"word": "agreement", "pos": "n.", "meaning": "협정, 계약 | 합의, 동의"}, {"word": "armed", "pos": "adj.", "meaning": "무장한, 무기를 가진"}, {"word": "authority", "pos": "n.", "meaning": "(-ies) 당국 | 권한, 직권"}, {"word": "chaos", "pos": "n.", "meaning": "무질서, 대혼란"}, {"word": "communism", "pos": "n.", "meaning": "공산주의"}, {"word": "communist", "pos": "adj.", "meaning": "공산주의의 n. 공산주의자"}, {"word": "civilian", "pos": "n.", "meaning": "민간인 adj. 민간의"}, {"word": "democracy", "pos": "n.", "meaning": "민주주의"}, {"word": "dictate", "pos": "v.", "meaning": "명령하다 | 받아쓰게 하다"}, {"word": "diplomat", "pos": "n.", "meaning": "외교관"}, {"word": "dispute", "pos": "n.", "meaning": "논쟁, 분쟁 v. 논쟁하다 | 이의를 제기하다"}, {"word": "embassy", "pos": "n.", "meaning": "대사관"}, {"word": "facilitate", "pos": "v.", "meaning": "용이하게 하다, 촉진하다"}, {"word": "government agency", "pos": "phr.", "meaning": "정부 기관"}, {"word": "governor", "pos": "n.", "meaning": "주지사 | 통치자"}, {"word": "independent", "pos": "adj.", "meaning": "독립한, 자치적인 n. 무소속 의원"}, {"word": "neutral country", "pos": "phr.", "meaning": "중립국"}, {"word": "opponent", "pos": "n.", "meaning": "적수, 반대자, 상대편"}, {"word": "parliament", "pos": "n.", "meaning": "의회, 국회"}, {"word": "protest", "pos": "n.", "meaning": "항의, 시위 v. 항의하다"}, {"word": "public opinion", "pos": "phr.", "meaning": "여론"}, {"word": "spokesperson", "pos": "n.", "meaning": "대변인"}, {"word": "tension", "pos": "n.", "meaning": "긴장, 긴장 상태"}, {"word": "ulterior motive", "pos": "phr.", "meaning": "속셈, 저의"}, {"word": "unanimous", "pos": "adj.", "meaning": "만장일치의"}, {"word": "warfare", "pos": "n.", "meaning": "전쟁, 교전"}]}, {"title": "Day 07 - 항공·숙박", "words": [{"word": "airfare", "pos": "n.", "meaning": "항공료"}, {"word": "baggage", "pos": "n.", "meaning": "짐, 수하물"}, {"word": "blank", "pos": "n.", "meaning": "공란, 빈칸 adj. 빈"}, {"word": "check in", "pos": "phr.", "meaning": "(호텔에서) 숙박 수속하다 | (공항에서) 탑승 수속하다"}, {"word": "check out", "pos": "phr.", "meaning": "(호텔에서) 퇴실 수속하다 | 도서관에서 대출하다"}, {"word": "domestic", "pos": "adj.", "meaning": "국내의 | 가정의"}, {"word": "economy class", "pos": "phr.", "meaning": "(열차·항공기의) 일반석"}, {"word": "embarrass", "pos": "v.", "meaning": "난처하게 하다, 당황스럽게 하다"}, {"word": "embarrassed", "pos": "adj.", "meaning": "난처한, 당혹한"}, {"word": "fill out a form", "pos": "phr.", "meaning": "양식에 기입하다"}, {"word": "formal", "pos": "adj.", "meaning": "격식을 차린 | 공식적인"}, {"word": "give", "pos": "v.", "meaning": "주다"}, {"word": "land", "pos": "v.", "meaning": "착륙하다"}, {"word": "limit", "pos": "v.", "meaning": "제한하다"}, {"word": "luggage", "pos": "n.", "meaning": "짐, 수하물"}, {"word": "on time", "pos": "phr.", "meaning": "제시간에"}, {"word": "passenger", "pos": "n.", "meaning": "승객"}, {"word": "passport", "pos": "n.", "meaning": "여권"}, {"word": "print", "pos": "v.", "meaning": "(필기체가 아닌) 인쇄체로 쓰다 n. 인쇄물"}, {"word": "random", "pos": "adj.", "meaning": "임의의, 되는 대로의"}, {"word": "responsible", "pos": "adj.", "meaning": "책임이 있는"}, {"word": "roughly", "pos": "adv.", "meaning": "대략, 거의"}, {"word": "slope", "pos": "n.", "meaning": "경사지"}, {"word": "takeoff", "pos": "n.", "meaning": "이륙"}, {"word": "urge", "pos": "v.", "meaning": "권유하다, 촉구하다 n. 충동, 욕망"}, {"word": "via", "pos": "prep.", "meaning": "~를 경유하여, ~을 통해"}, {"word": "waiting list", "pos": "phr.", "meaning": "대기자 명단"}]}, {"title": "Day 08 - 건강·의학", "words": [{"word": "ache", "pos": "v.", "meaning": "아프다 n. 아픔, 쑤심"}, {"word": "aging", "pos": "n.", "meaning": "노화"}, {"word": "alcoholic", "pos": "adj.", "meaning": "술의 n. 알코올 중독자"}, {"word": "allergic", "pos": "adj.", "meaning": "알레르기가 있는"}, {"word": "back pain", "pos": "phr.", "meaning": "요통"}, {"word": "bleed", "pos": "v.", "meaning": "출혈하다"}, {"word": "blood pressure", "pos": "phr.", "meaning": "혈압"}, {"word": "checkup", "pos": "n.", "meaning": "건강 진단"}, {"word": "cough", "pos": "n.", "meaning": "기침 v. 기침하다"}, {"word": "cripple", "pos": "v.", "meaning": "불구로 만들다"}, {"word": "fever", "pos": "n.", "meaning": "열"}, {"word": "flu", "pos": "n.", "meaning": "유행성 감기 (= influenza)"}, {"word": "handicapped", "pos": "adj.", "meaning": "장애가 있는 n. (the ~) 신체 장애자"}, {"word": "heart attack", "pos": "phr.", "meaning": "심장마비"}, {"word": "irritate", "pos": "v.", "meaning": "~에 염증을 일으키다 | 짜증나게 하다"}, {"word": "medical treatment", "pos": "phr.", "meaning": "치료"}, {"word": "medication", "pos": "n.", "meaning": "약물치료, 약물"}, {"word": "overweight", "pos": "adj.", "meaning": "과체중의, 비만의"}, {"word": "physician", "pos": "n.", "meaning": "(내과) 의사"}, {"word": "side effect", "pos": "phr.", "meaning": "부작용"}, {"word": "stamina", "pos": "n.", "meaning": "체력"}, {"word": "suffer from", "pos": "phr.", "meaning": "~을 앓다 | ~으로부터 고통받다"}, {"word": "surgeon", "pos": "n.", "meaning": "외과 의사"}, {"word": "surgery", "pos": "n.", "meaning": "외과 수술 (= surgical operation)"}, {"word": "symptom", "pos": "n.", "meaning": "증상"}, {"word": "therapy", "pos": "n.", "meaning": "치료, 요법"}, {"word": "unconscious", "pos": "adj.", "meaning": "의식을 잃은 | 무의식적인"}]}, {"title": "Day 09 - 직장생활", "words": [{"word": "as soon as possible", "pos": "phr.", "meaning": "가능한 한 빨리 (= ASAP)"}, {"word": "be willing to V", "pos": "phr.", "meaning": "기꺼이 ~하다"}, {"word": "bossy", "pos": "adj.", "meaning": "우두머리 행세를 하는, 으스대는"}, {"word": "business card", "pos": "phr.", "meaning": "명함"}, {"word": "business trip", "pos": "phr.", "meaning": "출장"}, {"word": "call a meeting", "pos": "phr.", "meaning": "회의를 소집하다"}, {"word": "conference", "pos": "n.", "meaning": "회의, 회담"}, {"word": "coworker", "pos": "n.", "meaning": "동료"}, {"word": "efficient", "pos": "adj.", "meaning": "효율적인 | 유능한, 실력 있는"}, {"word": "encourage", "pos": "v.", "meaning": "격려하다 | 장려하다"}, {"word": "encouragement", "pos": "n.", "meaning": "격려, 장려"}, {"word": "fire", "pos": "v.", "meaning": "해고하다"}, {"word": "goal setting", "pos": "phr.", "meaning": "목표 설정"}, {"word": "hold a meeting", "pos": "phr.", "meaning": "회의를 주최하다"}, {"word": "human resources", "pos": "phr.", "meaning": "인사부 | 노동력"}, {"word": "job interview", "pos": "phr.", "meaning": "면접"}, {"word": "night shift", "pos": "phr.", "meaning": "야간 근무"}, {"word": "office hours", "pos": "phr.", "meaning": "근무 시간, 영업시간"}, {"word": "overwork", "pos": "v.", "meaning": "과로하다 n. 과로"}, {"word": "payday", "pos": "n.", "meaning": "급여일"}, {"word": "recruit", "pos": "v.", "meaning": "(신입 사원·회원 등을) 모집하다 n. (단체 등의) 신입 회원"}, {"word": "recruitment", "pos": "n.", "meaning": "신규 모집"}, {"word": "require", "pos": "v.", "meaning": "필요로 하다"}, {"word": "requirement", "pos": "n.", "meaning": "필요조건, 요건 | 필요, 요구"}, {"word": "résumé", "pos": "n.", "meaning": "이력서"}, {"word": "steady", "pos": "adj.", "meaning": "확고한 | 한결같은, 불변의"}, {"word": "working conditions", "pos": "phr.", "meaning": "근로 조건, 업무 환경"}]}, {"title": "Day 10 - 사고·재난", "words": [{"word": "accidentally", "pos": "adv.", "meaning": "우연히, 뜻하지 않게"}, {"word": "affect", "pos": "v.", "meaning": "영향을 미치다 | (병이) 발생하다"}, {"word": "affected", "pos": "adj.", "meaning": "피해를 입은 | 병에 걸린 | 영향을 받은"}, {"word": "avoid", "pos": "v.", "meaning": "피하다"}, {"word": "awful", "pos": "adj.", "meaning": "끔찍한 | 무서운"}, {"word": "commotion", "pos": "n.", "meaning": "소동"}, {"word": "damage", "pos": "v.", "meaning": "~에 피해를 입히다 n. 피해, 손해"}, {"word": "desperate", "pos": "adj.", "meaning": "필사적인 | 절망적인"}, {"word": "desperately", "pos": "adv.", "meaning": "몹시 | 필사적으로"}, {"word": "disaster", "pos": "n.", "meaning": "재해, 재난 | 큰 실패"}, {"word": "disastrous", "pos": "adj.", "meaning": "비참한, 파괴적인"}, {"word": "do damage", "pos": "phr.", "meaning": "피해를 입히다, 손상시키다"}, {"word": "emergency", "pos": "n.", "meaning": "비상사태, 위급"}, {"word": "horrible", "pos": "adj.", "meaning": "끔찍한, 형편없는 | 지독한"}, {"word": "inevitable", "pos": "adj.", "meaning": "불가피한, 피할 수 없는"}, {"word": "miss", "pos": "v.", "meaning": "놓치다 | (있어야 할 것이) 없다는 것을 눈치채다"}, {"word": "missing", "pos": "adj.", "meaning": "사라진, 행방불명의"}, {"word": "panic", "pos": "v.", "meaning": "당황하다 n. 당황 | 공포"}, {"word": "prepared", "pos": "adj.", "meaning": "준비가 된"}, {"word": "regret", "pos": "v.", "meaning": "후회하다 n. 유감, 후회"}, {"word": "regrettably", "pos": "adv.", "meaning": "유감스럽게도"}, {"word": "ruin", "pos": "v.", "meaning": "망치다, 못쓰게 만들다 n. 유적, 폐허"}, {"word": "scratch", "pos": "n.", "meaning": "할퀸 상처 v. 할퀴어 상처를 내다, 긁다"}, {"word": "severe", "pos": "adj.", "meaning": "심한 | 엄격한"}, {"word": "sink", "pos": "v.", "meaning": "가라앉다"}, {"word": "survive", "pos": "v.", "meaning": "살아남다 | ~보다 오래 살다"}, {"word": "victim", "pos": "n.", "meaning": "피해자, 희생자"}]}, {"title": "Day 11 - 사교·공동체", "words": [{"word": "anniversary", "pos": "n.", "meaning": "기념일"}, {"word": "apologize", "pos": "v.", "meaning": "사과하다"}, {"word": "ask a favor of", "pos": "phr.", "meaning": "~에게 부탁을 하다"}, {"word": "blind date", "pos": "phr.", "meaning": "(제삼자의 소개로) 모르는 남녀의 데이트, 소개팅"}, {"word": "break up with", "pos": "phr.", "meaning": "~와 결별하다"}, {"word": "chemistry", "pos": "n.", "meaning": "사람들 간의 궁합"}, {"word": "envious of", "pos": "phr.", "meaning": "~을 부러워하는"}, {"word": "envy", "pos": "v.", "meaning": "부러워하다 n. 부러움, 선망"}, {"word": "favor", "pos": "v.", "meaning": "편애하다 | (신체의 일부를) 소중히 다루다 n. 호의, 부탁"}, {"word": "fiancé", "pos": "n.", "meaning": "약혼자(남자)"}, {"word": "forget", "pos": "v.", "meaning": "잊어버리다"}, {"word": "grateful", "pos": "adj.", "meaning": "감사하는, 고마워하는"}, {"word": "greet", "pos": "v.", "meaning": "맞이하다, 인사하다"}, {"word": "greeting", "pos": "n.", "meaning": "인사 | (-s) 인사말"}, {"word": "insult", "pos": "n.", "meaning": "모욕, 무례 v. 모욕하다"}, {"word": "It's been ages.", "pos": "phr.", "meaning": "진짜 오랜만이다."}, {"word": "make an apology", "pos": "phr.", "meaning": "사과하다"}, {"word": "make an appointment", "pos": "phr.", "meaning": "만날 약속을 잡다 | 진료 예약을 하다"}, {"word": "married", "pos": "adj.", "meaning": "결혼한, 기혼의"}, {"word": "parenting", "pos": "n.", "meaning": "육아, 양육"}, {"word": "show up", "pos": "phr.", "meaning": "나타나다, 참석하다"}, {"word": "sociable", "pos": "adj.", "meaning": "사교적인"}, {"word": "socialize", "pos": "v.", "meaning": "어울리다"}, {"word": "sweetheart", "pos": "n.", "meaning": "연인, 애인"}, {"word": "terms", "pos": "n.", "meaning": "(합의·계약 등의) 조건 | 학기"}, {"word": "throw a party", "pos": "phr.", "meaning": "파티를 열다"}, {"word": "word", "pos": "n.", "meaning": "약속, 말"}]}, {"title": "Day 12 - 역사", "words": [{"word": "afterward", "pos": "adv.", "meaning": "후에, 나중에"}, {"word": "ancestor", "pos": "n.", "meaning": "조상, 선조"}, {"word": "ancient", "pos": "adj.", "meaning": "고대의, 먼 옛날의"}, {"word": "betray", "pos": "v.", "meaning": "배반하다"}, {"word": "betrayal", "pos": "n.", "meaning": "배신, 배반"}, {"word": "bury", "pos": "v.", "meaning": "묻다, 매장하다"}, {"word": "conquer", "pos": "v.", "meaning": "정복하다"}, {"word": "conquest", "pos": "n.", "meaning": "정복"}, {"word": "cruel", "pos": "adj.", "meaning": "잔인한, 잔혹한"}, {"word": "historical site", "pos": "phr.", "meaning": "사적지"}, {"word": "legend", "pos": "n.", "meaning": "전설, 구전"}, {"word": "legendary", "pos": "adj.", "meaning": "전설적인, 아주 유명한"}, {"word": "liberate", "pos": "v.", "meaning": "자유롭게 하다, 해방하다"}, {"word": "liberty", "pos": "n.", "meaning": "자유"}, {"word": "noble", "pos": "n.", "meaning": "귀족 adj. 고귀한, 고결한"}, {"word": "pioneer", "pos": "v.", "meaning": "개척하다 n. 개척자, 선구자"}, {"word": "prehistoric", "pos": "adj.", "meaning": "선사 시대의"}, {"word": "primitive", "pos": "adj.", "meaning": "원시의 | 미발달의"}, {"word": "progress", "pos": "n.", "meaning": "진보, 향상 | 진행 v. 진보하다 | 진행하다"}, {"word": "prosper", "pos": "v.", "meaning": "번영하다, 번창하다"}, {"word": "prosperity", "pos": "n.", "meaning": "번영, 번창"}, {"word": "result", "pos": "n.", "meaning": "결과"}, {"word": "revenge", "pos": "n.", "meaning": "복수 v. 복수하다"}, {"word": "royal", "pos": "adj.", "meaning": "왕실의, 왕족의"}, {"word": "royalty", "pos": "n.", "meaning": "왕족 | 저작권 사용료"}, {"word": "slavery", "pos": "n.", "meaning": "노예 제도 | 노예의 신세"}, {"word": "territory", "pos": "n.", "meaning": "지역, 영토 | 영역"}]}, {"title": "Day 13 - 쇼핑", "words": [{"word": "additional", "pos": "adj.", "meaning": "추가의, 부가적인"}, {"word": "amount", "pos": "n.", "meaning": "양, 액수 | 총액"}, {"word": "brand-new", "pos": "adj.", "meaning": "새로 나온, 신제품의"}, {"word": "carry", "pos": "v.", "meaning": "(물품을) 팔다 | 운반하다 | 수반하다"}, {"word": "cash", "pos": "v.", "meaning": "현금으로 바꾸다 n. 현금"}, {"word": "choose", "pos": "v.", "meaning": "선택하다, 고르다"}, {"word": "clerk", "pos": "n.", "meaning": "점원, 사무원"}, {"word": "deal with", "pos": "phr.", "meaning": "~을 처리하다, ~을 다루다"}, {"word": "department store", "pos": "phr.", "meaning": "백화점"}, {"word": "faint", "pos": "adj.", "meaning": "희미한 v. 기절하다"}, {"word": "inexpensive", "pos": "adj.", "meaning": "비싸지 않은"}, {"word": "item", "pos": "n.", "meaning": "품목"}, {"word": "limited", "pos": "adj.", "meaning": "제한된 | 부족한"}, {"word": "limitless", "pos": "adj.", "meaning": "제한이 없는, 무한의"}, {"word": "luxurious", "pos": "adj.", "meaning": "사치스러운, 호화로운"}, {"word": "luxury", "pos": "n.", "meaning": "사치품, 사치스러운 것"}, {"word": "on sale", "pos": "phr.", "meaning": "할인 중인 | 팔려고 내놓은"}, {"word": "outfit", "pos": "n.", "meaning": "의복 v. 공급하다"}, {"word": "plastic bag", "pos": "phr.", "meaning": "비닐 봉지"}, {"word": "priceless", "pos": "adj.", "meaning": "매우 귀중한"}, {"word": "price range", "pos": "phr.", "meaning": "가격대"}, {"word": "price tag", "pos": "phr.", "meaning": "가격표"}, {"word": "return", "pos": "n.", "meaning": "반품 | 수익 v. 돌려주다, 반납하다"}, {"word": "secondhand", "pos": "adj.", "meaning": "중고의 | 간접적인"}, {"word": "swipe", "pos": "v.", "meaning": "카드를 읽히다 | 때리다"}, {"word": "tight", "pos": "adj.", "meaning": "몸에 꼭 끼는 | (예산 등이) 빠듯한"}, {"word": "used", "pos": "adj.", "meaning": "중고의"}]}, {"title": "Day 14 - 법·범죄", "words": [{"word": "abuse", "pos": "n.", "meaning": "학대 | 남용 v. 학대하다"}, {"word": "accuse", "pos": "v.", "meaning": "고발하다 | 비난하다"}, {"word": "arrest", "pos": "v.", "meaning": "체포하다 | 억제하다"}, {"word": "attorney", "pos": "n.", "meaning": "변호사"}, {"word": "code", "pos": "n.", "meaning": "암호 | 법전 v. (프로그램을) 코드화하다"}, {"word": "codify", "pos": "v.", "meaning": "성문화하다"}, {"word": "court", "pos": "n.", "meaning": "법정 | 궁정"}, {"word": "death penalty", "pos": "phr.", "meaning": "사형"}, {"word": "deceive", "pos": "v.", "meaning": "속이다, 기만하다"}, {"word": "deceptive", "pos": "adj.", "meaning": "속이는, 현혹시키는"}, {"word": "defendant", "pos": "n.", "meaning": "피고"}, {"word": "detective", "pos": "n.", "meaning": "탐정, 형사 adj. 탐정의, 형사의"}, {"word": "eyewitness", "pos": "n.", "meaning": "목격자"}, {"word": "fair", "pos": "adj.", "meaning": "공정한, 공평한"}, {"word": "federal government", "pos": "phr.", "meaning": "연방 정부"}, {"word": "forgive", "pos": "v.", "meaning": "용서하다"}, {"word": "gamble", "pos": "v.", "meaning": "도박하다"}, {"word": "imprison", "pos": "v.", "meaning": "투옥하다, 수감하다"}, {"word": "jury", "pos": "n.", "meaning": "배심원단"}, {"word": "justify", "pos": "v.", "meaning": "정당화하다"}, {"word": "penalty", "pos": "n.", "meaning": "벌금, 위약금 | 형벌"}, {"word": "proof", "pos": "n.", "meaning": "증거"}, {"word": "Supreme Court", "pos": "phr.", "meaning": "대법원"}, {"word": "surrender", "pos": "v.", "meaning": "항복하다 | (경찰 등에) 자수하다 | 포기하다"}, {"word": "trial", "pos": "n.", "meaning": "재판, 공판 | 시험, 시도 adj. 시험의"}, {"word": "update", "pos": "v.", "meaning": "최신의 것으로 만들다, 갱신하다 n. 최신 소식"}, {"word": "witness", "pos": "n.", "meaning": "목격자 v. 목격하다"}]}, {"title": "Day 15 - 여가·스포츠", "words": [{"word": "amusement park", "pos": "phr.", "meaning": "놀이 공원, 유원지"}, {"word": "athlete", "pos": "n.", "meaning": "운동선수"}, {"word": "athletics", "pos": "n.", "meaning": "운동 경기, 육상 경기"}, {"word": "beat", "pos": "v.", "meaning": "이기다, 패배시키다 | 때리다"}, {"word": "champion", "pos": "v.", "meaning": "옹호하다 n. 우승자"}, {"word": "championship", "pos": "n.", "meaning": "선수권 대회 | 우승"}, {"word": "cheer up", "pos": "phr.", "meaning": "격려하다 | (C-) 힘내, 이겨라!"}, {"word": "collect", "pos": "v.", "meaning": "수집하다, 모으다"}, {"word": "compel", "pos": "v.", "meaning": "억지로 시키다"}, {"word": "disappointed", "pos": "adj.", "meaning": "실망한, 낙담한"}, {"word": "disappointing", "pos": "adj.", "meaning": "실망스러운"}, {"word": "distinguish", "pos": "v.", "meaning": "구별하다"}, {"word": "energetic", "pos": "adj.", "meaning": "활동적인, 활기찬"}, {"word": "frightened", "pos": "adj.", "meaning": "깜짝 놀란, 겁이 난"}, {"word": "gardening", "pos": "n.", "meaning": "원예"}, {"word": "give it a try", "pos": "phr.", "meaning": "시도하다, 한번 해보다"}, {"word": "gym", "pos": "n.", "meaning": "체육관"}, {"word": "late fee", "pos": "phr.", "meaning": "연체료"}, {"word": "parachute", "pos": "n.", "meaning": "낙하산"}, {"word": "passionate", "pos": "adj.", "meaning": "열렬한, 열정적인"}, {"word": "rivalry", "pos": "n.", "meaning": "경쟁, 대항"}, {"word": "rough", "pos": "adj.", "meaning": "거칠거칠한 | 대충 틀만 잡은, 미완성의"}, {"word": "rule", "pos": "n.", "meaning": "규정 v. 판결을 내리다"}, {"word": "spent", "pos": "adj.", "meaning": "지쳐버린, 녹초가 된"}, {"word": "sporting event", "pos": "phr.", "meaning": "스포츠 경기"}, {"word": "tie", "pos": "v.", "meaning": "동점이 되다, 비기다 | 묶다"}, {"word": "time", "pos": "v.", "meaning": "시간을 재다"}]}, {"title": "Day 16 - 종교·철학", "words": [{"word": "abstract", "pos": "adj.", "meaning": "추상적인"}, {"word": "basis", "pos": "n.", "meaning": "기준 | 근거, 이유"}, {"word": "Buddhism", "pos": "n.", "meaning": "불교"}, {"word": "cathedral", "pos": "n.", "meaning": "대성당"}, {"word": "Christianity", "pos": "n.", "meaning": "기독교"}, {"word": "Confucianism", "pos": "n.", "meaning": "유교"}, {"word": "conscience", "pos": "n.", "meaning": "양심, 도의심"}, {"word": "conscientious", "pos": "adj.", "meaning": "양심적인, 성실한"}, {"word": "faithful", "pos": "adj.", "meaning": "충실한, 신의가 두터운"}, {"word": "fundamental", "pos": "adj.", "meaning": "근본적인, 기본적인 | 중요한"}, {"word": "holy", "pos": "adj.", "meaning": "신성한 | 경건한"}, {"word": "icon", "pos": "n.", "meaning": "우상"}, {"word": "immoral", "pos": "adj.", "meaning": "부도덕한"}, {"word": "Jewish", "pos": "adj.", "meaning": "유대인의 | 유대교의"}, {"word": "Judaism", "pos": "n.", "meaning": "유대교 | 유대주의"}, {"word": "Muslim", "pos": "n.", "meaning": "이슬람교도"}, {"word": "philosophy", "pos": "n.", "meaning": "철학"}, {"word": "principle", "pos": "n.", "meaning": "원리, 원칙"}, {"word": "Protestantism", "pos": "n.", "meaning": "개신교"}, {"word": "rational", "pos": "adj.", "meaning": "이성적인, 합리적인"}, {"word": "relatively", "pos": "adv.", "meaning": "비교적, 상대적으로"}, {"word": "sacrifice", "pos": "n.", "meaning": "희생 v. 희생하다 | (제물로) 바치다"}, {"word": "solemn", "pos": "adj.", "meaning": "엄숙한, 장엄한"}, {"word": "temple", "pos": "n.", "meaning": "신전, 사찰"}, {"word": "vice", "pos": "n.", "meaning": "악덕 행위"}, {"word": "virtue", "pos": "n.", "meaning": "덕, 미덕 | 장점"}, {"word": "worship", "pos": "v.", "meaning": "숭배하다 n. 예배, 숭배"}]}, {"title": "Day 17 - 대중매체", "words": [{"word": "announce", "pos": "v.", "meaning": "알리다, 발표하다"}, {"word": "article", "pos": "n.", "meaning": "(신문·잡지의) 기사, 논문 | 품목"}, {"word": "box office", "pos": "phr.", "meaning": "매표소 | 흥행 수익"}, {"word": "broadcast", "pos": "n.", "meaning": "방송 v. 방송하다"}, {"word": "childish", "pos": "adj.", "meaning": "유치한, 어린애 같은"}, {"word": "context", "pos": "n.", "meaning": "문맥 | (사건의) 정황, 배경"}, {"word": "draw", "pos": "v.", "meaning": "끌어들이다"}, {"word": "filmmaking", "pos": "n.", "meaning": "영화 제작"}, {"word": "frank", "pos": "adj.", "meaning": "솔직한"}, {"word": "gain popularity", "pos": "phr.", "meaning": "인기를 얻다"}, {"word": "generalization", "pos": "n.", "meaning": "일반화"}, {"word": "increase", "pos": "n.", "meaning": "증가 v. 증가하다, 늘다"}, {"word": "inquire", "pos": "v.", "meaning": "묻다, 알아보다"}, {"word": "journalism", "pos": "n.", "meaning": "언론 | 신문 방송학"}, {"word": "medium", "pos": "n.", "meaning": "매체, (전달의) 수단 adj. 중간의"}, {"word": "mislead", "pos": "v.", "meaning": "오도하다, 잘못 인도하다"}, {"word": "misleading", "pos": "adj.", "meaning": "오해하게 만드는, 허위의"}, {"word": "obvious", "pos": "adj.", "meaning": "명백한"}, {"word": "obviously", "pos": "adv.", "meaning": "명백하게"}, {"word": "pop culture", "pos": "phr.", "meaning": "대중문화"}, {"word": "script", "pos": "n.", "meaning": "대본, 각본 | 문자"}, {"word": "silly", "pos": "adj.", "meaning": "어리석은 | 시시한"}, {"word": "touching", "pos": "adj.", "meaning": "감동적인"}, {"word": "unrealistic", "pos": "adj.", "meaning": "비현실적인"}, {"word": "visually", "pos": "adv.", "meaning": "시각적으로"}, {"word": "without a doubt", "pos": "phr.", "meaning": "의심할 여지없이"}, {"word": "wonder", "pos": "v.", "meaning": "궁금해하다 | 이상하게 여기다"}]}, {"title": "Day 18 - 예술", "words": [{"word": "a variety of", "pos": "phr.", "meaning": "여러 가지의, 다양한"}, {"word": "actually", "pos": "adv.", "meaning": "정말로, 실제로"}, {"word": "antique", "pos": "n.", "meaning": "골동품 adj. 골동품의"}, {"word": "architect", "pos": "n.", "meaning": "건축가 | 설계사, 기획자"}, {"word": "architecture", "pos": "n.", "meaning": "건축, 건축학(술)"}, {"word": "audience", "pos": "n.", "meaning": "(연극·음악회·강연 등의) 청중 | 관객"}, {"word": "carve", "pos": "v.", "meaning": "새기다, 조각하다"}, {"word": "celebrated", "pos": "adj.", "meaning": "유명한, 저명한"}, {"word": "consider", "pos": "v.", "meaning": "고려하다 | 숙고하다 | ~이라고 간주하다"}, {"word": "costume", "pos": "n.", "meaning": "(특정 시대나 지역의) 의상, 복장"}, {"word": "domain", "pos": "n.", "meaning": "(지식·활동의) 영역 | (학문·활동 등의) 범위"}, {"word": "dye", "pos": "n.", "meaning": "염색제 v. 염색하다"}, {"word": "elaborate", "pos": "adj.", "meaning": "정교한 v. 자세히 설명하다"}, {"word": "exhibit", "pos": "v.", "meaning": "전시하다 | (감정·관심 등을) 나타내다 n. 전시회"}, {"word": "exhibition", "pos": "n.", "meaning": "전시(회), 전람회"}, {"word": "house", "pos": "v.", "meaning": "수용하다 | 살 곳을 제공하다 | 소장하다"}, {"word": "imitate", "pos": "v.", "meaning": "흉내내다, 모방하다"}, {"word": "imitation", "pos": "n.", "meaning": "모방 | 모조품"}, {"word": "masterpiece", "pos": "n.", "meaning": "걸작, 명작"}, {"word": "ordinary", "pos": "adj.", "meaning": "보통의, 평범한"}, {"word": "pottery", "pos": "n.", "meaning": "도자기, 도기류"}, {"word": "reflect", "pos": "v.", "meaning": "반영하다, 나타내다 | (빛·열 등을) 반사하다 | 숙고하다"}, {"word": "sensibility", "pos": "n.", "meaning": "감각 | 감수성"}, {"word": "statue", "pos": "n.", "meaning": "조각상"}, {"word": "tasteful", "pos": "adj.", "meaning": "취미가 고상한, 멋을 아는"}, {"word": "tasteless", "pos": "adj.", "meaning": "무미건조한 | 맛없는"}, {"word": "vivid", "pos": "adj.", "meaning": "(기억·묘사 등이) 생생한 | (색·빛 등이) 선명한"}]}, {"title": "Day 19 - 여행", "words": [{"word": "abroad", "pos": "adv.", "meaning": "해외로, 외국에"}, {"word": "attract", "pos": "v.", "meaning": "(주의·흥미를) 끌다, 매혹하다"}, {"word": "attractive", "pos": "adj.", "meaning": "사람의 마음을 끄는, 매력적인"}, {"word": "big deal", "pos": "phr.", "meaning": "대단한 일, 큰일"}, {"word": "candid", "pos": "adj.", "meaning": "솔직한, 숨김 없는"}, {"word": "detail", "pos": "n.", "meaning": "세부 사항, 항목 v. 자세히 설명하다"}, {"word": "energize", "pos": "v.", "meaning": "활기를 북돋우다"}, {"word": "fascinated", "pos": "adj.", "meaning": "매료된, 마음을 다 빼앗긴"}, {"word": "fascinating", "pos": "adj.", "meaning": "매혹적인, 굉장히 재미있는"}, {"word": "fatigue", "pos": "n.", "meaning": "피로, 피곤"}, {"word": "fork", "pos": "v.", "meaning": "갈라지다, 나뉘다"}, {"word": "idle", "pos": "adj.", "meaning": "한가한 | 게으른, 나태한"}, {"word": "in advance", "pos": "phr.", "meaning": "미리, 사전에"}, {"word": "isolated", "pos": "adj.", "meaning": "고립된 | 격리된, 외단"}, {"word": "isolation", "pos": "n.", "meaning": "고립, 격리"}, {"word": "package", "pos": "n.", "meaning": "패키지 여행 | 소포"}, {"word": "particular", "pos": "adj.", "meaning": "특정한 | 특별한"}, {"word": "peak season", "pos": "phr.", "meaning": "성수기"}, {"word": "room", "pos": "n.", "meaning": "여유, 여지"}, {"word": "round trip", "pos": "phr.", "meaning": "왕복 여행"}, {"word": "shade", "pos": "n.", "meaning": "그늘, 음영 | 색조"}, {"word": "sightseeing", "pos": "n.", "meaning": "관광, 구경"}, {"word": "sooner or later", "pos": "phr.", "meaning": "조만간, 이내"}, {"word": "souvenir", "pos": "n.", "meaning": "기념품"}, {"word": "take A for granted", "pos": "phr.", "meaning": "A를 당연시하다"}, {"word": "unforgettable", "pos": "adj.", "meaning": "잊을 수 없는"}, {"word": "You can say that again.", "pos": "phr.", "meaning": "네 말이 맞아, 동감이야."}]}, {"title": "Day 20 - 공학·기술", "words": [{"word": "achieve", "pos": "v.", "meaning": "이루다, 성취하다"}, {"word": "attach", "pos": "v.", "meaning": "첨부하다, 붙이다"}, {"word": "automated", "pos": "adj.", "meaning": "자동화된, 자동의"}, {"word": "automatically", "pos": "adv.", "meaning": "자동적으로"}, {"word": "built-in", "pos": "adj.", "meaning": "(기계가) 내장된 | 붙박이의"}, {"word": "engineering", "pos": "n.", "meaning": "공학 기술"}, {"word": "install", "pos": "v.", "meaning": "(기기·장비·기구를) 설치하다"}, {"word": "installation", "pos": "n.", "meaning": "(기기·장비·기구의) 설치, 설비"}, {"word": "lightweight", "pos": "adj.", "meaning": "경량의, 가벼운"}, {"word": "logical", "pos": "adj.", "meaning": "논리적인"}, {"word": "machinery", "pos": "n.", "meaning": "기계 장치, 기계류"}, {"word": "maintain", "pos": "v.", "meaning": "보수하다, 유지하다 | 주장하다"}, {"word": "maintenance", "pos": "n.", "meaning": "보수, 유지 | 주장"}, {"word": "make sense", "pos": "phr.", "meaning": "말이 되다 | 타당하다"}, {"word": "manual", "pos": "n.", "meaning": "(사용) 안내서, 지도서"}, {"word": "out of order", "pos": "phr.", "meaning": "고장 난"}, {"word": "outdated", "pos": "adj.", "meaning": "구식의, 시대에 뒤진"}, {"word": "practical", "pos": "adj.", "meaning": "실용적인, 현실적인"}, {"word": "proper", "pos": "adj.", "meaning": "알맞은, 적절한"}, {"word": "revolution", "pos": "n.", "meaning": "혁명 | 개혁, 대변혁"}, {"word": "revolutionize", "pos": "v.", "meaning": "~에 혁명을 일으키다 | 근본적으로 바꾸다"}, {"word": "seek", "pos": "v.", "meaning": "찾다, 구하다 | 추구하다"}, {"word": "supply", "pos": "v.", "meaning": "공급하다 n. 공급 | (-ies) 비품, 용품"}, {"word": "take action", "pos": "phr.", "meaning": "~에 대해 조치를 취하다"}, {"word": "transform", "pos": "v.", "meaning": "바꾸다, 변형시키다"}, {"word": "up-to-date", "pos": "adj.", "meaning": "최신의 | 최신식의"}, {"word": "user-friendly", "pos": "adj.", "meaning": "(컴퓨터·시스템이) 사용하기 쉬운"}]}, {"title": "Day 21 - 주거생활", "words": [{"word": "allow", "pos": "v.", "meaning": "허가하다, 허락하다"}, {"word": "babysit", "pos": "v.", "meaning": "아이를 봐주다"}, {"word": "babysitter", "pos": "n.", "meaning": "(부모가 없는 동안에 고용되어) 아이를 봐주는 사람"}, {"word": "clean up", "pos": "phr.", "meaning": "청소하다"}, {"word": "closet", "pos": "n.", "meaning": "벽장, 옷장 adj. 비밀의, 은밀한"}, {"word": "decorate", "pos": "v.", "meaning": "장식하다, 꾸미다"}, {"word": "decoration", "pos": "n.", "meaning": "장식 | (-s) 장식품"}, {"word": "drip", "pos": "v.", "meaning": "(물방울이) 뚝뚝 떨어지다"}, {"word": "economical", "pos": "adj.", "meaning": "알뜰한, 경제적인"}, {"word": "fault", "pos": "n.", "meaning": "잘못, 과실"}, {"word": "fountain", "pos": "n.", "meaning": "분수 | 근원, 원천"}, {"word": "landlord", "pos": "n.", "meaning": "집주인 | (여관·하숙집의) 주인"}, {"word": "living conditions", "pos": "phr.", "meaning": "생활 환경"}, {"word": "local", "pos": "adj.", "meaning": "현지의, 지역의 n. 지역 주민"}, {"word": "place", "pos": "v.", "meaning": "두다, 놓다"}, {"word": "real estate", "pos": "phr.", "meaning": "부동산, 토지"}, {"word": "stain", "pos": "v.", "meaning": "얼룩지게 하다 n. 얼룩, 때"}, {"word": "stair", "pos": "n.", "meaning": "계단"}, {"word": "sweep", "pos": "v.", "meaning": "쓸다, 청소하다"}, {"word": "tidy", "pos": "adj.", "meaning": "단정한, 정돈된 v. 정돈하다"}, {"word": "toothpaste", "pos": "n.", "meaning": "치약"}, {"word": "trash can", "pos": "phr.", "meaning": "쓰레기통"}, {"word": "turn off", "pos": "phr.", "meaning": "(수도·가스를) 잠그다 | (전기·TV 등을) 끄다"}, {"word": "urban", "pos": "adj.", "meaning": "도시의"}, {"word": "vacuum cleaner", "pos": "phr.", "meaning": "진공 청소기"}, {"word": "wardrobe", "pos": "n.", "meaning": "옷장"}, {"word": "wash the dishes", "pos": "phr.", "meaning": "설거지를 하다"}]}, {"title": "Day 22 - 심리", "words": [{"word": "annoy", "pos": "v.", "meaning": "괴롭히다 | 짜증 나게 하다"}, {"word": "annoying", "pos": "adj.", "meaning": "성가신, 귀찮은"}, {"word": "anxiety", "pos": "n.", "meaning": "걱정, 불안(감)"}, {"word": "anxious", "pos": "adj.", "meaning": "걱정하는 | 몹시 ~하고 싶어 하는"}, {"word": "counselor", "pos": "n.", "meaning": "상담사, 상담 교사"}, {"word": "curious", "pos": "adj.", "meaning": "궁금한"}, {"word": "despair", "pos": "v.", "meaning": "절망하다 n. 절망 | 자포자기"}, {"word": "down", "pos": "adj.", "meaning": "우울한, 의기소침한 adv. 아래로"}, {"word": "heartwarming", "pos": "adj.", "meaning": "마음이 따뜻해지는"}, {"word": "hesitate", "pos": "v.", "meaning": "주저하다, 망설이다"}, {"word": "homesick", "pos": "adj.", "meaning": "향수에 잠긴"}, {"word": "jealous", "pos": "adj.", "meaning": "질투하는 | 시샘하는"}, {"word": "mental", "pos": "adj.", "meaning": "정신의, 마음의 | 지능의"}, {"word": "narcissistically", "pos": "adv.", "meaning": "자기 도취되어"}, {"word": "narrow-minded", "pos": "adj.", "meaning": "속이 좁은, 옹졸한"}, {"word": "painful", "pos": "adj.", "meaning": "(정신적으로) 고통스러운, 괴로운"}, {"word": "personality", "pos": "n.", "meaning": "개성, 성격 | 유명인사"}, {"word": "pretend", "pos": "v.", "meaning": "~인 체하다, 가장하다"}, {"word": "pretentious", "pos": "adj.", "meaning": "자만하는 | 건방진"}, {"word": "relax", "pos": "v.", "meaning": "긴장을 풀다"}, {"word": "self-control", "pos": "n.", "meaning": "자제력 | 자기 관리"}, {"word": "self-esteem", "pos": "n.", "meaning": "자존심 | 자부심"}, {"word": "suspicion", "pos": "n.", "meaning": "의심, 불신"}, {"word": "tendency", "pos": "n.", "meaning": "경향, 추세"}, {"word": "terrified", "pos": "adj.", "meaning": "겁먹은, 깜짝 놀란"}, {"word": "terrifying", "pos": "adj.", "meaning": "무섭게 하는, 놀라게 하는"}, {"word": "upset", "pos": "adj.", "meaning": "화가 난, 속상한 v. 속상하게 하다"}]}, {"title": "Day 23 - 학교·교육", "words": [{"word": "absence", "pos": "n.", "meaning": "결석 | 부재 | 결핍"}, {"word": "absent", "pos": "adj.", "meaning": "결석한 | 없는, 결여된"}, {"word": "acquire", "pos": "v.", "meaning": "습득하다"}, {"word": "advice", "pos": "n.", "meaning": "조언, 충고"}, {"word": "attend a class", "pos": "phr.", "meaning": "수업에 출석하다"}, {"word": "attendance", "pos": "n.", "meaning": "출석, 참석"}, {"word": "brilliant", "pos": "adj.", "meaning": "명석한 | 훌륭한, 멋진"}, {"word": "bring up", "pos": "phr.", "meaning": "(아이를) 양육하다 | (화제를) 꺼내다"}, {"word": "cheat", "pos": "v.", "meaning": "속이다 | (시험에서) 커닝하다 n. 속임수, 편법"}, {"word": "endeavor", "pos": "n.", "meaning": "노력 v. 노력하다"}, {"word": "extracurricular activity", "pos": "phr.", "meaning": "과외 활동"}, {"word": "further", "pos": "adj.", "meaning": "그 이상의 adv. 더 나아가서 v. (일·계획 등을) 진행시키다"}, {"word": "graduate school", "pos": "phr.", "meaning": "대학원"}, {"word": "kindergarten", "pos": "n.", "meaning": "유치원"}, {"word": "lecture", "pos": "v.", "meaning": "강의하다 n. 강의, 강연"}, {"word": "major in", "pos": "phr.", "meaning": "~을 전공하다"}, {"word": "midterm", "pos": "n.", "meaning": "중간고사 adj. (학기·임기 등의) 중간의"}, {"word": "preschool", "pos": "n.", "meaning": "유치원 adj. 취학 전의"}, {"word": "primary", "pos": "adj.", "meaning": "주요한"}, {"word": "private school", "pos": "phr.", "meaning": "사립 학교"}, {"word": "public school", "pos": "phr.", "meaning": "공립 학교"}, {"word": "restrain", "pos": "v.", "meaning": "억제하다, 억누르다 | 제지하다"}, {"word": "scholarship", "pos": "n.", "meaning": "장학금 | 학식"}, {"word": "semester", "pos": "n.", "meaning": "한 학기"}, {"word": "take notes", "pos": "phr.", "meaning": "필기하다"}, {"word": "term paper", "pos": "phr.", "meaning": "학기말 리포트"}, {"word": "undergraduate", "pos": "n.", "meaning": "(대학) 학부생"}]}, {"title": "Day 24 - 생물", "words": [{"word": "aggressive", "pos": "adj.", "meaning": "공격적인"}, {"word": "bark", "pos": "v.", "meaning": "짖다 n. 짖는 소리 | 나무껍질"}, {"word": "biology", "pos": "n.", "meaning": "생물학 | 생명 작용"}, {"word": "bodily organ", "pos": "phr.", "meaning": "신체 기관"}, {"word": "body temperature", "pos": "phr.", "meaning": "체온"}, {"word": "bough", "pos": "n.", "meaning": "(나무의 큰) 가지"}, {"word": "breath", "pos": "n.", "meaning": "숨, 호흡"}, {"word": "breathe", "pos": "v.", "meaning": "숨 쉬다, 호흡하다"}, {"word": "bush", "pos": "n.", "meaning": "관목, 덤불"}, {"word": "categorize", "pos": "v.", "meaning": "분류하다"}, {"word": "characteristic", "pos": "n.", "meaning": "특징, 특성 adj. 특유의"}, {"word": "characterize", "pos": "v.", "meaning": "특징이 되다"}, {"word": "cold-blooded", "pos": "adj.", "meaning": "냉혈의 | 냉혹한"}, {"word": "existence", "pos": "n.", "meaning": "존재 | 생존"}, {"word": "food chain", "pos": "phr.", "meaning": "먹이 사슬"}, {"word": "give birth to", "pos": "phr.", "meaning": "(아이를) 낳다 | ~의 원인이 되다"}, {"word": "hatch", "pos": "v.", "meaning": "(알이) 부화하다"}, {"word": "hide", "pos": "n.", "meaning": "짐승의 가죽"}, {"word": "lay an egg", "pos": "phr.", "meaning": "알을 낳다"}, {"word": "life span", "pos": "phr.", "meaning": "수명"}, {"word": "majority", "pos": "n.", "meaning": "대부분, 대다수"}, {"word": "mammal", "pos": "n.", "meaning": "포유동물"}, {"word": "meadow", "pos": "n.", "meaning": "목초지, 초원"}, {"word": "microscopic", "pos": "adj.", "meaning": "현미경의 | 미세한"}, {"word": "prey", "pos": "n.", "meaning": "먹이, 사냥감 v. 먹이로 삼다"}, {"word": "stalk", "pos": "n.", "meaning": "(식물의) 줄기 v. (몰래) 뒤를 밟다"}, {"word": "warm-blooded", "pos": "adj.", "meaning": "온혈의 | 열정적인"}]}, {"title": "Day 25 - 비즈니스", "words": [{"word": "advertise", "pos": "v.", "meaning": "광고하다, 선전하다"}, {"word": "advertisement", "pos": "n.", "meaning": "광고, 선전 (= ad)"}, {"word": "brand", "pos": "n.", "meaning": "상표"}, {"word": "central", "pos": "adj.", "meaning": "중심이 되는 | 주요한"}, {"word": "client", "pos": "n.", "meaning": "고객 | 변호 의뢰인"}, {"word": "commerce", "pos": "n.", "meaning": "상업 | 통상, 무역"}, {"word": "commercial", "pos": "adj.", "meaning": "상업의 n. 광고 방송"}, {"word": "executive", "pos": "n.", "meaning": "임원, 경영 간부 adj. 행정적인 | 집행력이 있는"}, {"word": "expert", "pos": "n.", "meaning": "전문가"}, {"word": "export", "pos": "v.", "meaning": "수출하다"}, {"word": "favorable", "pos": "adj.", "meaning": "호의적인 | 유리한 | 순조로운"}, {"word": "firm", "pos": "n.", "meaning": "회사 adj. 단단한 | 확고한"}, {"word": "generous", "pos": "adj.", "meaning": "넉넉한 | 관대한"}, {"word": "goods", "pos": "n.", "meaning": "상품, 제품"}, {"word": "import", "pos": "v.", "meaning": "수입하다, 들여오다 n. 수입, 수입품"}, {"word": "involved", "pos": "adj.", "meaning": "연루된, 관련된"}, {"word": "partnership", "pos": "n.", "meaning": "제휴, 협력"}, {"word": "patent", "pos": "v.", "meaning": "~의 특허를 취득하다"}, {"word": "possess", "pos": "v.", "meaning": "소유하다 | (능력·성질을) 지니다"}, {"word": "questionnaire", "pos": "n.", "meaning": "설문지"}, {"word": "representative", "pos": "n.", "meaning": "대표자 | 하원 의원 adj. 대표하는, 상징하는"}, {"word": "smoothly", "pos": "adv.", "meaning": "순조롭게"}, {"word": "sponsor", "pos": "n.", "meaning": "후원자 v. 후원하다"}, {"word": "sponsorship", "pos": "n.", "meaning": "후원"}, {"word": "take advantage of", "pos": "phr.", "meaning": "~을 이용하다"}, {"word": "target", "pos": "v.", "meaning": "목표로 삼다 n. 과녁, 목표"}, {"word": "venture", "pos": "n.", "meaning": "(투기적) 사업 v. 위험을 무릅쓰고 하다"}]}, {"title": "Day 26 - 물리·화학", "words": [{"word": "a series of", "pos": "phr.", "meaning": "일련의"}, {"word": "as a whole", "pos": "phr.", "meaning": "전체로서"}, {"word": "atom", "pos": "n.", "meaning": "원자"}, {"word": "boil", "pos": "v.", "meaning": "끓이다"}, {"word": "dense", "pos": "adj.", "meaning": "빽빽한, 밀집한 | (인구가) 조밀한"}, {"word": "density", "pos": "n.", "meaning": "밀도"}, {"word": "element", "pos": "n.", "meaning": "원소 | 요소, 성분"}, {"word": "examine", "pos": "v.", "meaning": "조사하다, 검사하다"}, {"word": "figure", "pos": "n.", "meaning": "수치 | 인물"}, {"word": "figure out", "pos": "phr.", "meaning": "이해하다, 계산해 내다"}, {"word": "finite", "pos": "adj.", "meaning": "한정된, 유한한"}, {"word": "infinite", "pos": "adj.", "meaning": "무한한"}, {"word": "gradual", "pos": "adj.", "meaning": "점진적인, 서서히 일어나는"}, {"word": "laboratory", "pos": "n.", "meaning": "실험실 (= lab)"}, {"word": "nuclear", "pos": "adj.", "meaning": "원자력의, 핵에너지의"}, {"word": "object", "pos": "n.", "meaning": "물체, 물건"}, {"word": "object to", "pos": "phr.", "meaning": "~에 반대하다"}, {"word": "oxygen", "pos": "n.", "meaning": "산소"}, {"word": "pause", "pos": "v.", "meaning": "잠시 멈추다 n. 잠시 멈춤"}, {"word": "physics", "pos": "n.", "meaning": "물리학"}, {"word": "pressure", "pos": "n.", "meaning": "압력, 압박 | 기압"}, {"word": "proportion", "pos": "n.", "meaning": "비율, 부분"}, {"word": "quantity", "pos": "n.", "meaning": "양"}, {"word": "solid", "pos": "adj.", "meaning": "고체의 | 단단한 n. 고체"}, {"word": "solidify", "pos": "v.", "meaning": "응고시키다 | 단결시키다"}, {"word": "stability", "pos": "n.", "meaning": "안정, 안정성"}, {"word": "stable", "pos": "adj.", "meaning": "안정된 | 확고한"}]}, {"title": "Day 27 - 통신", "words": [{"word": "aim", "pos": "v.", "meaning": "목표로 삼다 n. 목표"}, {"word": "answer the phone", "pos": "phr.", "meaning": "전화를 받다"}, {"word": "at the moment", "pos": "phr.", "meaning": "바로 지금"}, {"word": "be on the phone", "pos": "phr.", "meaning": "통화 중이다"}, {"word": "expect a call", "pos": "phr.", "meaning": "전화를 기다리다"}, {"word": "get in touch with", "pos": "phr.", "meaning": "~와 연락하다"}, {"word": "give A a call", "pos": "phr.", "meaning": "A에게 전화 걸다"}, {"word": "hang up", "pos": "phr.", "meaning": "전화를 끊다"}, {"word": "I'll put you through.", "pos": "phr.", "meaning": "전화를 연결해 드리겠습니다."}, {"word": "intention", "pos": "n.", "meaning": "계획, 의도, 목적"}, {"word": "leave one hanging", "pos": "phr.", "meaning": "~의 대답을 기다리도록 내버려 두다"}, {"word": "long-distance", "pos": "adj.", "meaning": "장거리의 n. 장거리 전화 서비스"}, {"word": "notable", "pos": "adj.", "meaning": "주목할 만한 | 유명한"}, {"word": "note", "pos": "v.", "meaning": "주목하다 | 언급하다 n. 짧은 편지"}, {"word": "noted", "pos": "adj.", "meaning": "저명한, 유명한"}, {"word": "on a daily basis", "pos": "phr.", "meaning": "매일"}, {"word": "on another line", "pos": "phr.", "meaning": "다른 전화를 받고 있는"}, {"word": "payphone", "pos": "n.", "meaning": "공중전화 (= public phone)"}, {"word": "recharge", "pos": "v.", "meaning": "재충전하다 n. 재충전"}, {"word": "reply", "pos": "v.", "meaning": "대답하다, 응답하다"}, {"word": "respond to", "pos": "phr.", "meaning": "~에 대응하다"}, {"word": "right away", "pos": "phr.", "meaning": "곧바로, 즉시"}, {"word": "so far", "pos": "phr.", "meaning": "지금까지"}, {"word": "speedy", "pos": "adj.", "meaning": "신속한"}, {"word": "take a message", "pos": "phr.", "meaning": "메시지를 받다"}, {"word": "vast", "pos": "adj.", "meaning": "막대한 | 광대한"}, {"word": "wrong number", "pos": "phr.", "meaning": "잘못 걸린 전화"}]}, {"title": "Day 28 - 지구과학·천문학", "words": [{"word": "accurate", "pos": "adj.", "meaning": "정확한 | 정밀한"}, {"word": "along with", "pos": "phr.", "meaning": "~와 함께"}, {"word": "angle", "pos": "n.", "meaning": "각도 | 관점 v. ~에 눈높이를 맞추다"}, {"word": "astronaut", "pos": "n.", "meaning": "우주 비행사"}, {"word": "astronomer", "pos": "n.", "meaning": "천문학자"}, {"word": "astronomy", "pos": "n.", "meaning": "천문학"}, {"word": "comet", "pos": "n.", "meaning": "혜성"}, {"word": "desert", "pos": "n.", "meaning": "사막"}, {"word": "equal", "pos": "adj.", "meaning": "동일한"}, {"word": "geographical", "pos": "adj.", "meaning": "지리상의, 지리적인"}, {"word": "geology", "pos": "n.", "meaning": "지질학"}, {"word": "groundwater", "pos": "n.", "meaning": "지하수"}, {"word": "lengthy", "pos": "adj.", "meaning": "너무 긴 | (연설 등이) 장황한"}, {"word": "material", "pos": "n.", "meaning": "물질, 재료 adj. 물질의"}, {"word": "name", "pos": "v.", "meaning": "이름을 지어주다"}, {"word": "planet", "pos": "n.", "meaning": "행성"}, {"word": "provide", "pos": "v.", "meaning": "제공하다, 공급하다"}, {"word": "satellite", "pos": "n.", "meaning": "인공위성"}, {"word": "smooth", "pos": "adj.", "meaning": "매끄러운, 윤기 있는"}, {"word": "solar system", "pos": "phr.", "meaning": "태양계"}, {"word": "spacecraft", "pos": "n.", "meaning": "우주선"}, {"word": "suggest", "pos": "v.", "meaning": "제안하다 | 암시하다, 시사하다"}, {"word": "suited", "pos": "adj.", "meaning": "적합한, 적당한"}, {"word": "surface", "pos": "n.", "meaning": "표면 v. 떠오르다"}, {"word": "telescope", "pos": "n.", "meaning": "망원경"}, {"word": "theory", "pos": "n.", "meaning": "이론, 학설"}, {"word": "visible", "pos": "adj.", "meaning": "눈에 보이는"}]}, {"title": "Day 29 - 사회·문화", "words": [{"word": "age group", "pos": "phr.", "meaning": "연령대, 연령 집단"}, {"word": "attitude", "pos": "n.", "meaning": "태도 | 사고방식"}, {"word": "celebration", "pos": "n.", "meaning": "축하 | 기념행사"}, {"word": "ceremony", "pos": "n.", "meaning": "의식, 식"}, {"word": "citizen", "pos": "n.", "meaning": "시민 | 국민"}, {"word": "citizenship", "pos": "n.", "meaning": "시민권"}, {"word": "compare", "pos": "v.", "meaning": "비유하다 | 비교하다"}, {"word": "dress code", "pos": "phr.", "meaning": "복장 규정"}, {"word": "exclude", "pos": "v.", "meaning": "제외하다, 배척하다"}, {"word": "familiar", "pos": "adj.", "meaning": "익숙한, 친숙한"}, {"word": "funeral", "pos": "n.", "meaning": "장례식"}, {"word": "gender", "pos": "n.", "meaning": "성별, 성"}, {"word": "general public", "pos": "phr.", "meaning": "일반 대중"}, {"word": "gesture", "pos": "n.", "meaning": "(감정·의도의) 표시 | 몸짓"}, {"word": "get used to", "pos": "phr.", "meaning": "~에 익숙해지다"}, {"word": "identical", "pos": "adj.", "meaning": "동일한, 똑같은 | 일치하는"}, {"word": "identity", "pos": "n.", "meaning": "정체성, 주체성 | 개성"}, {"word": "infancy", "pos": "n.", "meaning": "유아기 | 초창기"}, {"word": "infant", "pos": "n.", "meaning": "유아 adj. 유아용의"}, {"word": "minority", "pos": "n.", "meaning": "소수 | 소수 민족"}, {"word": "not to mention", "pos": "phr.", "meaning": "~은 말할 것도 없이"}, {"word": "orphan", "pos": "n.", "meaning": "고아 v. 고아로 만들다"}, {"word": "orphanage", "pos": "n.", "meaning": "고아원"}, {"word": "overpopulation", "pos": "n.", "meaning": "인구 과잉"}, {"word": "persuade", "pos": "v.", "meaning": "설득하다 | 납득시키다"}, {"word": "persuasive", "pos": "adj.", "meaning": "설득력 있는"}, {"word": "racket", "pos": "n.", "meaning": "소음"}]}, {"title": "Day 30 - 환경", "words": [{"word": "acid rain", "pos": "phr.", "meaning": "산성비"}, {"word": "agriculture", "pos": "n.", "meaning": "농업, 농사"}, {"word": "awareness", "pos": "n.", "meaning": "자각, 인식"}, {"word": "be aware of", "pos": "phr.", "meaning": "~을 알다, ~을 알아차리다"}, {"word": "bring about", "pos": "phr.", "meaning": "야기하다, 초래하다"}, {"word": "causal", "pos": "adj.", "meaning": "원인이 되는, 인과 관계의"}, {"word": "cause", "pos": "v.", "meaning": "야기하다 n. 원인 | 대의, 목적"}, {"word": "conduct", "pos": "v.", "meaning": "(업무를) 수행하다 | 행동하다 n. 행동, 행실"}, {"word": "decline", "pos": "v.", "meaning": "쇠퇴하다 | 거절하다 n. 쇠퇴 | 거절"}, {"word": "do harm", "pos": "phr.", "meaning": "해를 끼치다"}, {"word": "ecosystem", "pos": "n.", "meaning": "생태계"}, {"word": "harmful", "pos": "adj.", "meaning": "해로운"}, {"word": "harmless", "pos": "adj.", "meaning": "무해한 | 악의 없는"}, {"word": "harmonization", "pos": "n.", "meaning": "조화 | 일치, 회합"}, {"word": "life-threatening", "pos": "adj.", "meaning": "생명을 위협하는"}, {"word": "natural resources", "pos": "phr.", "meaning": "천연 자원"}, {"word": "possibility", "pos": "n.", "meaning": "가능성 | 가망"}, {"word": "purify", "pos": "v.", "meaning": "정화하다"}, {"word": "rain forest", "pos": "phr.", "meaning": "열대 우림"}, {"word": "reduce", "pos": "v.", "meaning": "줄이다, 감소시키다"}, {"word": "reduction", "pos": "n.", "meaning": "축소, 감소"}, {"word": "specific", "pos": "adj.", "meaning": "구체적인, 명확한"}, {"word": "threaten", "pos": "v.", "meaning": "위협하다"}, {"word": "unique", "pos": "adj.", "meaning": "독특한 | 유일한"}, {"word": "uniqueness", "pos": "n.", "meaning": "독특성 | 유일함"}, {"word": "warn", "pos": "v.", "meaning": "경고하다"}, {"word": "wastewater", "pos": "n.", "meaning": "하수, 폐수"}]}];
+
+const NEG_KEYWORDS = ['비난','학대','체포','투옥','속이','도박','위협','잔인','배반','복수','노예','수감','형벌','사형','배신','도난','사기','범죄','불법','고발','처벌','기만','거짓','위반','재난','재해','피해','재앙','사고','폭발','지진','홍수','침수','화재','붕괴','충돌','고장','파손','추락','펑크','혼잡','정체','죽','불구','출혈','통증','아프','질병','부상','중독','장애','마비','감염','악화','파산','빚','부채','가난','손해','망치','파괴','독점','쇠퇴','낭비','실업','착취','부담','절망','공격','냉혹','고통','괴롭','짜증','질투','의심','공포','당황','불안','걱정','실망','비참','분노','혐오','슬픔','두려','좌절','후회','원망','우울','부도덕','어리석','유치','심술','무능','허위','오도','장황','냉담','이기','오만','방해','갈등','차별','부당','비겁','오염','독성','해로','유해','폐기','산성','남용','결핍','배척','억제','혼란','무질서','폭력','싸움','전쟁'];
+const POS_KEYWORDS = ['번영','성취','이루','발전','진보','번창','혁신','개혁','개선','향상','성장','성공','달성','격려','감사','기쁘','즐거','행복','따뜻','감동','희망','만족','평화','기쁨','위로','사랑','애정','유창','명석','훌륭','멋진','우수','탁월','뛰어','창의','독창','성실','양심','충실','신뢰','정직','솔직','자유','해방','협력','우호','호의','순조','인기','보호','안정','평등','공정','정의','복지','치료','회복','건강','청결','정화','활기','열정','활력','유익','긍정','아름','매력'];
+
+function classify(meaning){
+  for(const k of NEG_KEYWORDS) if(meaning.includes(k)) return 'neg';
+  for(const k of POS_KEYWORDS) if(meaning.includes(k)) return 'pos';
+  return 'neu';
+}
+
+// ── 데이터 ──
+// favs: {word: 1 or 2}
+function loadFavs(){
+  const raw=localStorage.getItem('teps350favs');
+  if(!raw) return {};
+  try{
+    const p=JSON.parse(raw);
+    if(Array.isArray(p)) return Object.fromEntries(p.map(w=>[w,1]));
+    return p;
+  }catch(e){return {};}
+}
+let favs=loadFavs();
+function save(){localStorage.setItem('teps350favs',JSON.stringify(favs));}
+
+let curWords=[],curIdx=0,fromFav=false,prevGroup=null;
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+// ── 홈 ──
+function renderHome(){
+  const grid=document.getElementById('groupGrid');
+  grid.innerHTML='';
+  DAYS.forEach(day=>{
+    const num=day.title.match(/Day (\d+)/)[1];
+    const topic=day.title.replace(/Day \d+ - /,'');
+    const btn=document.createElement('div');
+    btn.className='group-btn';
+    btn.innerHTML='<div style="display:flex;align-items:center;"><span class="g-days">Day '+num+'&nbsp;&nbsp;</span><span class="g-topic">'+topic+'</span></div><span class="g-arrow">›</span>';
+    btn.onclick=()=>startStudy(day.words,day.title,false);
+    grid.appendChild(btn);
+  });
+  updateFavBadge();
+}
+function updateFavBadge(){
+  const cnt=Object.keys(favs).length;
+  document.getElementById('favBadge').textContent=cnt>0?'('+cnt+')':'';
+}
+function goHome(){show('homeScreen');updateFavBadge();}
+
+// ── 학습 ──
+function startStudy(words,label,isFav){
+  fromFav=isFav;
+  curWords=[...words].sort(()=>Math.random()-.5);
+  curIdx=0;
+  document.getElementById('studyLabel').textContent=label;
+  renderWord();show('studyScreen');
+}
+function renderWord(){
+  const w=curWords[curIdx];
+  document.getElementById('wWord').textContent=w.word;
+  document.getElementById('wPos').textContent='['+w.pos+']';
+  document.getElementById('wMeaning').textContent=w.meaning.replace(/\s*\|\s*/g,',  ');
+  document.getElementById('meaningArea').classList.remove('visible');
+  document.getElementById('revealBtn').classList.remove('hidden');
+  document.getElementById('studyCounter').textContent=(curIdx+1)+' / '+curWords.length;
+  document.getElementById('progFill').style.width=((curIdx+1)/curWords.length*100)+'%';
+  document.getElementById('wDot').className='w-dot '+classify(w.meaning);
+  const fb=document.getElementById('favBtn');
+  const lvl=favs[w.word]||0;
+  fb.textContent=lvl===2?'★★':lvl===1?'★':'☆';
+  fb.classList.toggle('fav-on', lvl>0);
+  document.getElementById('prevBtn').disabled=(curIdx===0);
+  document.getElementById('nextBtn').textContent=curIdx===curWords.length-1?'완료 ✓':'▶';
+}
+function revealMeaning(){document.getElementById('meaningArea').classList.add('visible');document.getElementById('revealBtn').classList.add('hidden');}
+function nextWord(){if(curIdx<curWords.length-1){curIdx++;renderWord();}else goBack();}
+function prevWord(){if(curIdx>0){curIdx--;renderWord();}}
+function speakFav(word){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(word);
+  u.lang='en-US'; u.rate=0.85; u.pitch=1.0;
+  const voices=speechSynthesis.getVoices();
+  const preferred=['Samantha','Alex','Karen','Daniel','Moira'];
+  const pick=voices.find(v=>preferred.some(n=>v.name.includes(n))&&v.lang.startsWith('en'))
+    ||voices.find(v=>v.lang==='en-US'&&v.localService)
+    ||voices.find(v=>v.lang.startsWith('en-US'))
+    ||voices.find(v=>v.lang.startsWith('en'));
+  if(pick) u.voice=pick;
+  speechSynthesis.speak(u);
+}
+
+function speakWord(){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  var word=curWords[curIdx].word;
+  var preferred=['Samantha','Karen','Daniel','Google US English'];
+  function doSpeak(){
+    var voices=window.speechSynthesis.getVoices();
+    var voice=null;
+    for(var p=0;p<preferred.length;p++){
+      for(var v=0;v<voices.length;v++){
+        if(voices[v].name.indexOf(preferred[p])>=0){voice=voices[v];break;}
+      }
+      if(voice)break;
+    }
+    var u=new SpeechSynthesisUtterance(word);
+    u.lang='en-US';u.rate=0.85;u.pitch=1;
+    if(voice)u.voice=voice;
+    window.speechSynthesis.speak(u);
+  }
+  var voices=window.speechSynthesis.getVoices();
+  if(!voices.length){
+    window.speechSynthesis.onvoiceschanged=function(){
+      window.speechSynthesis.onvoiceschanged=null;
+      doSpeak();
+    };
+  } else {
+    doSpeak();
+  }
+}
+function toggleFav(){
+  const w=curWords[curIdx].word;
+  // ☆→★(1) → ★★(2) → ☆ 순환
+  const cur=favs[w]||0;
+  if(cur===0) favs[w]=1;
+  else if(cur===1) favs[w]=2;
+  else delete favs[w];
+  save();renderWord();updateFavBadge();
+}
+function goBack(){if(fromFav)showFav();else goHome();}
+
+// ── 즐겨찾기 ──
+function showFav(){
+  const allWords=DAYS.flatMap(d=>d.words);
+  const fav1=Object.entries(favs).filter(([,v])=>v===1).map(([k])=>allWords.find(w=>w.word===k)).filter(Boolean);
+  const fav2=Object.entries(favs).filter(([,v])=>v===2).map(([k])=>allWords.find(w=>w.word===k)).filter(Boolean);
+  const allFav=[...fav1,...fav2];
+  document.getElementById('favCntBadge').textContent=allFav.length+'개';
+  const content=document.getElementById('favContent');
+  content.innerHTML='';
+  if(allFav.length===0){
+    content.innerHTML='<div class="fav-empty">학습 중 ☆ 버튼으로 추가해보세요!<br>☆→★→★★ 순으로 탭하면 레벨업!</div>';
+    show('favScreen');return;
+  }
+  // 버튼
+  const btnRow=document.createElement('div');
+  btnRow.style.cssText='display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;';
+  function makeBtn(label,bg,fn){
+    const b=document.createElement('button');
+    b.className='fav-study-btn';
+    b.style.cssText='margin-bottom:0;flex:1;min-width:calc(50% - 4px);font-size:13px;padding:12px 8px;background:'+bg+';';
+    b.textContent=label;b.onclick=fn;return b;
+  }
+  if(fav1.length>0) btnRow.appendChild(makeBtn('★ 학습','linear-gradient(135deg,#3b6ef5,#6e45e2)',()=>startStudy(fav1,'★ 즐겨찾기',true)));
+  if(fav2.length>0) btnRow.appendChild(makeBtn('★★ 학습','linear-gradient(135deg,#f59e0b,#e07b00)',()=>startStudy(fav2,'★★ 즐겨찾기',true)));
+  if(allFav.length>=4) btnRow.appendChild(makeBtn('테스트 (전체)','linear-gradient(135deg,#ef4444,#b91c1c)',()=>startQuiz(allFav)));
+  content.appendChild(btnRow);
+  // 목록: ★★ 먼저
+  // 전체 뜻 토글 버튼
+  const toggleRow=document.createElement('div');
+  toggleRow.style.cssText='display:flex;justify-content:flex-end;margin-bottom:8px;';
+  const toggleAllBtn=document.createElement('button');
+  toggleAllBtn.style.cssText='background:none;border:1.5px solid #e2e5f0;border-radius:99px;padding:4px 14px;font-size:12px;color:#6b7280;cursor:pointer;font-family:inherit;';
+  toggleAllBtn.textContent='뜻 감추기';
+  let meaningsHidden=false;
+  toggleAllBtn.onclick=()=>{
+    meaningsHidden=!meaningsHidden;
+    document.querySelectorAll('.fi-meaning').forEach(el=>{
+      el.style.opacity=meaningsHidden?'0':'1';
+    });
+    toggleAllBtn.textContent=meaningsHidden?'뜻 보이기':'뜻 감추기';
+  };
+  toggleRow.appendChild(toggleAllBtn);
+  content.appendChild(toggleRow);
+
+  const list=document.createElement('div');list.className='fav-list';
+  [...fav2,...fav1].forEach(w=>{
+    const isStar2=favs[w.word]===2;
+    const short=w.meaning.replace(/\s*\|\s*/g, ',  ');
+    const item=document.createElement('div');item.className='fav-item';
+    item.innerHTML='<button class="fav-speak-btn" style="background:none;border:none;font-size:20px;cursor:pointer;padding:0 10px 0 0;flex-shrink:0;">🔊</button><div style="flex:1;"><div><span class="fi-word">'+w.word+'</span><span class="fi-pos" style="margin-left:4px;">'+w.pos+'</span>'+(isStar2?'<span style="color:#f59e0b;margin-left:4px;font-size:12px;">★★</span>':'')+'</div><div class="fi-meaning">'+short+'</div></div>'
+      +'<div style="display:flex;gap:6px;align-items:center;">'
+      +(isStar2
+        ? '<button style="background:none;border:1.5px solid #f5c542;border-radius:8px;padding:3px 7px;font-size:12px;cursor:pointer;color:#b8860b;" class="lvl-btn">★★</button>'
+        : '<button style="background:none;border:1.5px solid #e2e5f0;border-radius:8px;padding:3px 7px;font-size:12px;cursor:pointer;color:#9ca3af;" class="lvl-btn">★★</button>')
+      +'<button class="fav-remove">✕</button></div>';
+    item.querySelector('.fav-speak-btn').onclick=()=>speakFav(w.word);
+    item.querySelector('.fi-meaning').onclick=function(){
+      this.style.opacity=this.style.opacity==='0'?'1':'0';
+    };
+    item.querySelector('.lvl-btn').onclick=()=>{
+      favs[w.word]=isStar2?1:2;save();showFav();
+    };
+    item.querySelector('.fav-remove').onclick=()=>{
+      delete favs[w.word];save();showFav();updateFavBadge();
+    };
+    list.appendChild(item);
+  });
+  content.appendChild(list);
+  show('favScreen');
+}
+
+// ── 퀴즈 ──
+let quizWords=[],quizIdx=0,quizScore=0,quizWrong=[],quizSkipped=[];
+function startQuiz(words){
+  if(!words){
+    const allWords=DAYS.flatMap(d=>d.words);
+    words=Object.keys(favs).map(f=>allWords.find(w=>w.word===f)).filter(Boolean);
+  }
+  if(words.length<4){alert('테스트를 시작하려면 4개 이상 필요해요!');return;}
+  quizWords=[...words].sort(()=>Math.random()-.5);
+  quizIdx=0;quizScore=0;quizWrong=[];quizSkipped=[];
+  renderQuiz();show('quizScreen');
+}
+function renderQuiz(){
+  const w=quizWords[quizIdx];
+  document.getElementById('quizWord').textContent=w.word;
+  document.getElementById('quizPos').textContent='['+w.pos+']';
+  document.getElementById('quizCounter').textContent=(quizIdx+1)+' / '+quizWords.length;
+  document.getElementById('quizProgFill').style.width=((quizIdx+1)/quizWords.length*100)+'%';
+  document.getElementById('quizDot').className='w-dot '+classify(w.meaning);
+  document.getElementById('quizSkipRow').style.display='block';
+  const allWords=DAYS.flatMap(d=>d.words);
+  const samePos=allWords.filter(x=>x.word!==w.word&&x.pos===w.pos);
+  const distractors=[...[...samePos].sort(()=>Math.random()-.5).slice(0,3)];
+  while(distractors.length<3){
+    const others=allWords.filter(x=>x.word!==w.word&&!distractors.find(d=>d.word===x.word)).sort(()=>Math.random()-.5);
+    distractors.push(others[0]);
+  }
+  const options=[w,...distractors].sort(()=>Math.random()-.5);
+  const container=document.getElementById('quizOptions');
+  container.innerHTML='';
+  options.forEach(opt=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-opt';
+    btn.textContent=opt.meaning.split('|')[0].trim();
+    btn.onclick=()=>selectAnswer(btn,opt.word===w.word,w,container);
+    container.appendChild(btn);
+  });
+}
+function selectAnswer(btn,isCorrect,correctWord,container){
+  container.querySelectorAll('.quiz-opt').forEach(b=>b.classList.add('disabled'));
+  document.getElementById('quizSkipRow').style.display='none';
+  if(isCorrect){
+    btn.classList.add('correct');quizScore++;
+    // ★1만 제거, ★2는 유지
+    if(favs[correctWord.word]===1){delete favs[correctWord.word];save();}
+  } else {
+    btn.classList.add('wrong');quizWrong.push(correctWord.word);
+    container.querySelectorAll('.quiz-opt').forEach(b=>{if(b.textContent===correctWord.meaning.split('|')[0].trim())b.classList.add('correct');});
+  }
+  setTimeout(()=>{quizIdx++;if(quizIdx<quizWords.length)renderQuiz();else showQuizEnd();},700);
+}
+function skipQuiz(){
+  const w=quizWords[quizIdx];quizSkipped.push(w.word);
+  const container=document.getElementById('quizOptions');
+  container.querySelectorAll('.quiz-opt').forEach(b=>{b.classList.add('disabled');if(b.textContent===w.meaning.split('|')[0].trim())b.classList.add('correct');});
+  document.getElementById('quizSkipRow').style.display='none';
+  setTimeout(()=>{quizIdx++;if(quizIdx<quizWords.length)renderQuiz();else showQuizEnd();},800);
+}
+function showQuizEnd(){
+  const total=quizWords.length,pct=Math.round(quizScore/total*100);
+  document.getElementById('quizEndEmoji').textContent=pct>=80?'🎉':pct>=60?'👍':'💪';
+  document.getElementById('quizEndScore').textContent=total+'문제 중 '+quizScore+'개 정답 ('+pct+'%)';
+  const detail=document.getElementById('quizEndDetail');
+  let h='';
+  if(quizWrong.length===0&&quizSkipped.length===0){h='<div style="color:#15803d;font-weight:700;">전부 맞혔어요! 완벽해요 🎊</div>';}
+  else{
+    if(quizWrong.length>0) h+='<div style="font-size:12px;color:#ef4444;font-weight:700;margin-bottom:6px;">❌ 틀린 단어</div>'+quizWrong.map(w=>'<div style="font-size:15px;font-weight:700;padding:5px 0;border-bottom:1px solid #f0f0f0;">'+w+'</div>').join('')+'<div style="margin-bottom:12px;"></div>';
+    if(quizSkipped.length>0) h+='<div style="font-size:12px;color:#9ca3af;font-weight:700;margin-bottom:6px;">📌 모른 단어</div>'+quizSkipped.map(w=>'<div style="font-size:15px;font-weight:700;padding:5px 0;border-bottom:1px solid #f0f0f0;">'+w+'</div>').join('');
+  }
+  detail.innerHTML=h;
+  show('quizEndScreen');
+}
+
+renderHome();
+</script>
+</body>
+</html>
